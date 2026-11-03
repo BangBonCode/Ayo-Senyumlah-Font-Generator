@@ -154,9 +154,23 @@ input[type=color]{width:44px;height:32px;padding:2px;border:2px solid var(--line
 .btn:active{transform:translateY(1px)}
 .btn[disabled]{opacity:.55;cursor:progress}
 .btn-shuffle{background:var(--yellow)}
+.btn-share{background:var(--ink);color:#fff}
 .btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}
 @media(hover:hover){.btn:not([disabled]):hover{filter:brightness(.94)}.chip:hover{border-color:var(--ink)}}
 
+.lbl{font-weight:700;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{
+  position:relative;aspect-ratio:1;padding:0;overflow:hidden;display:grid;place-items:center;
+  border:2px solid var(--line);border-radius:10px;background:var(--paper-soft);cursor:pointer;font:inherit;color:var(--ink);
+}
+.tile canvas{display:block;width:100%;height:100%}
+.tile .ico{font-weight:800;font-size:24px;line-height:1}
+.tile[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ink)}
+@media(hover:hover){.tile:hover{border-color:var(--ink)}}
+.optsbox{display:grid;gap:12px;padding:12px;border-radius:12px;background:var(--paper-soft)}
+.optsbox[hidden]{display:none}
+.sheet.drop{outline:3px dashed var(--yellow);outline-offset:8px}
 .note{margin:20px 0 0;max-width:64ch;font-size:13px;color:rgba(255,255,255,.78)}
 .toast{
   position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));z-index:50;max-width:calc(100vw - 32px);
@@ -257,6 +271,26 @@ input[type=color]{width:44px;height:32px;padding:2px;border:2px solid var(--line
             <input id="bg" type="color" value="#ffffff" aria-label="Custom background color" data-i18n-aria="customBg">
           </div>
         </div>
+        <div class="field">
+          <span class="lbl" id="bgImgLabel" data-i18n="bgImage">Background image</span><span></span>
+          <div class="tiles" id="bgTiles" role="group" aria-labelledby="bgImgLabel" style="grid-column:1/-1"></div>
+          <p class="hint" style="grid-column:1/-1" data-i18n="imgPrivacy">Uploaded images stay on your device and are not saved between visits.</p>
+        </div>
+        <input type="hidden" id="bgImg" value="">
+        <input type="file" id="bgFile" accept="image/*" hidden>
+        <div class="optsbox" id="imgOpts" hidden>
+          <div class="field">
+            <label for="imgFit" data-i18n="imgFitLabel">Image fit</label><span></span>
+            <select id="imgFit" style="grid-column:1/-1">
+              <option value="cover" data-i18n="fitCover">Fill</option>
+              <option value="contain" data-i18n="fitContain">Fit inside</option>
+            </select>
+          </div>
+          <div class="field"><label for="imgZoom" data-i18n="zoom">Zoom</label><output id="imgZoomOut" for="imgZoom">100%</output><input id="imgZoom" type="range" min="100" max="300" value="100"></div>
+          <div class="field"><label for="imgX" data-i18n="posX">Position X</label><output id="imgXOut" for="imgX">50%</output><input id="imgX" type="range" min="0" max="100" value="50"></div>
+          <div class="field"><label for="imgY" data-i18n="posY">Position Y</label><output id="imgYOut" for="imgY">50%</output><input id="imgY" type="range" min="0" max="100" value="50"></div>
+          <div class="field"><label for="imgDim" data-i18n="dim">Dim image</label><output id="imgDimOut" for="imgDim">0%</output><input id="imgDim" type="range" min="0" max="80" value="0"></div>
+        </div>
         <label class="check"><input id="transparent" type="checkbox"> <span data-i18n="transparent">Transparent background</span></label>
         <div class="field">
           <label for="ratio" data-i18n="ratio">Canvas shape</label><span></span>
@@ -278,11 +312,34 @@ input[type=color]{width:44px;height:32px;padding:2px;border:2px solid var(--line
         <button type="button" class="link" id="reset" data-i18n="reset">Reset settings</button>
       </div>
 
+      <div class="group">
+        <h2 data-i18n="stickers">Stickers</h2>
+        <p class="hint" data-i18n="stickerHint">Each word or letter becomes its own transparent image in one ZIP. Import them into WhatsApp with any sticker maker app.</p>
+        <div class="field">
+          <label for="stSplit" data-i18n="stSplit">Split into</label><span></span>
+          <select id="stSplit" style="grid-column:1/-1">
+            <option value="word" data-i18n="sp_word">Words</option>
+            <option value="letter" data-i18n="sp_letter">Letters (unique)</option>
+            <option value="line" data-i18n="sp_line">Lines</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="stFmt" data-i18n="stFmt">Format</label><span></span>
+          <select id="stFmt" style="grid-column:1/-1">
+            <option value="wa" data-i18n="f_wa">WhatsApp sticker 512×512 (WebP, under 100 KB)</option>
+            <option value="png" data-i18n="f_png">Square 512×512 (PNG)</option>
+            <option value="trim" data-i18n="f_trim">Trimmed, high resolution (PNG)</option>
+          </select>
+        </div>
+        <button type="button" class="btn" id="stDl" data-i18n="stDl">Download stickers (ZIP)</button>
+      </div>
+
       <div class="actions" id="actions">
         <button type="button" class="btn btn-shuffle" id="regen" data-i18n="shuffle">Shuffle</button>
-        <button type="button" class="btn" id="copy" hidden data-i18n="copy">Copy image</button>
+        <button type="button" class="btn btn-share" id="share" hidden data-i18n="share">Share</button>
         <button type="button" class="btn btn-primary" id="png" data-i18n="png">Download PNG</button>
         <button type="button" class="btn" id="svg" data-i18n="svg">Download SVG</button>
+        <button type="button" class="btn" id="copy" hidden data-i18n="copy">Copy image</button>
       </div>
     </section>
   </main>
@@ -347,6 +404,17 @@ const I18N={
     quality:"Output size (long edge)",reset:"Reset settings",
     shuffle:"Shuffle",copy:"Copy image",png:"Download PNG",svg:"Download SVG",
     note:"Works offline. Letters and numbers are raster glyphs taken from the supplied specimen, so their colors and paper texture stay as drawn. Punctuation, symbols, accents and the extras were cut to match that style. Anything else leaves a gap.",
+    bgImage:"Background image",imgPrivacy:"Uploaded images stay on your device and are not saved between visits.",
+    imgFitLabel:"Image fit",fitCover:"Fill",fitContain:"Fit inside",zoom:"Zoom",posX:"Position X",posY:"Position Y",dim:"Dim image",
+    t_none:"No image",t_upload:"Upload your image",t_user:"Your image",
+    t_grid:"Notebook grid",t_dots:"Dot grid",t_kraft:"Kraft paper",t_stripes:"Stripes",t_confetti:"Confetti",t_sunburst:"Sunburst",t_sunset:"Sunset",t_sky:"Sky",t_mat:"Cutting mat",
+    errImage:"Could not read this image.",imgLoaded:"Image added",
+    share:"Share",busyShare:"Preparing image…",
+    stickers:"Stickers",stickerHint:"Each word or letter becomes its own transparent image in one ZIP. Import them into WhatsApp with any sticker maker app.",
+    stSplit:"Split into",sp_word:"Words",sp_letter:"Letters (unique)",sp_line:"Lines",
+    stFmt:"Format",f_wa:"WhatsApp sticker 512×512 (WebP, under 100 KB)",f_png:"Square 512×512 (PNG)",f_trim:"Trimmed, high resolution (PNG)",
+    stDl:"Download stickers (ZIP)",busySt:"Making stickers…",doneSt:n=>`${n} sticker${n===1?"":"s"} saved`,
+    stNone:"Nothing to export. Type some text first.",stCap:"Limited to the first 60.",
     add:"Add",heart:"heart",star:"star",smiley:"smiley",fire:"fire",
     busyPng:"Rendering PNG…",donePng:"PNG saved",busySvg:"Building SVG…",doneSvg:"SVG saved",busyImg:"Rendering image…",doneImg:"Image copied",
     fail:"Export failed. Try a smaller output size.",resetDone:"Settings reset",fitDone:"Size adjusted",
@@ -369,6 +437,17 @@ const I18N={
     quality:"Ukuran keluaran (sisi terpanjang)",reset:"Atur ulang",
     shuffle:"Acak",copy:"Salin gambar",png:"Unduh PNG",svg:"Unduh SVG",
     note:"Bisa dipakai offline. Huruf dan angka adalah glyph raster dari specimen yang diberikan, jadi warna dan tekstur kertasnya tetap seperti aslinya. Tanda baca, simbol, aksen, dan ekstra dibuat menyerupai gaya itu. Karakter lain menjadi celah kosong.",
+    bgImage:"Gambar latar",imgPrivacy:"Gambar yang diunggah tetap di perangkat Anda dan tidak disimpan di kunjungan berikutnya.",
+    imgFitLabel:"Posisi gambar",fitCover:"Isi penuh",fitContain:"Muat di dalam",zoom:"Zoom",posX:"Posisi X",posY:"Posisi Y",dim:"Redupkan gambar",
+    t_none:"Tanpa gambar",t_upload:"Unggah gambar Anda",t_user:"Gambar Anda",
+    t_grid:"Buku kotak-kotak",t_dots:"Titik-titik",t_kraft:"Kertas kraft",t_stripes:"Garis-garis",t_confetti:"Konfeti",t_sunburst:"Sinar matahari",t_sunset:"Senja",t_sky:"Langit",t_mat:"Alas potong",
+    errImage:"Gambar tidak bisa dibaca.",imgLoaded:"Gambar ditambahkan",
+    share:"Bagikan",busyShare:"Menyiapkan gambar…",
+    stickers:"Stiker",stickerHint:"Tiap kata atau huruf menjadi gambar transparan terpisah dalam satu ZIP. Impor ke WhatsApp lewat aplikasi pembuat stiker.",
+    stSplit:"Pisahkan per",sp_word:"Kata",sp_letter:"Huruf (unik)",sp_line:"Baris",
+    stFmt:"Format",f_wa:"Stiker WhatsApp 512×512 (WebP, di bawah 100 KB)",f_png:"Persegi 512×512 (PNG)",f_trim:"Terpotong, resolusi tinggi (PNG)",
+    stDl:"Unduh stiker (ZIP)",busySt:"Membuat stiker…",doneSt:n=>`${n} stiker tersimpan`,
+    stNone:"Tidak ada yang diekspor. Ketik teks dulu.",stCap:"Dibatasi 60 pertama.",
     add:"Tambah",heart:"hati",star:"bintang",smiley:"senyum",fire:"api",
     busyPng:"Membuat PNG…",donePng:"PNG tersimpan",busySvg:"Membuat SVG…",doneSvg:"SVG tersimpan",busyImg:"Membuat gambar…",doneImg:"Gambar disalin",
     fail:"Ekspor gagal. Coba ukuran keluaran yang lebih kecil.",resetDone:"Pengaturan diatur ulang",fitDone:"Ukuran disesuaikan",
@@ -387,7 +466,7 @@ const T=(k,...a)=>{const v=I18N[lang][k];return typeof v==="function"?v(...a):v}
 
 /* ---------- Settings ---------- */
 const SPACE_ADV=.38, UNKNOWN_ADV=.42, MARGIN=60;
-const DEFAULTS={txt:"AYO SENYUMLAH!",size:260,space:10,lh:118,rot:6,rand:4,bg:"#ffffff",quality:"3840",ratio:"1x1",transparent:false,center:true};
+const DEFAULTS={txt:"AYO SENYUMLAH!",size:260,space:10,lh:118,rot:6,rand:4,bg:"#ffffff",quality:"3840",ratio:"1x1",transparent:false,center:true,bgImg:"",imgFit:"cover",imgZoom:100,imgX:50,imgY:50,imgDim:0,stSplit:"word",stFmt:"wa"};
 const KEYS=Object.keys(DEFAULTS);
 const STORE="ayo-senyumlah:specimen:v1";
 const RATIOS={"1x1":[1,1],"4x5":[4,5],"9x16":[9,16],"16x9":[16,9]};
@@ -399,7 +478,9 @@ let seed0=1;
 function read(){return{
   txt:el.txt.value,size:+el.size.value,space:+el.space.value,lh:+el.lh.value,rot:+el.rot.value,rand:+el.rand.value,
   bg:el.bg.value,quality:+el.quality.value||3840,ratio:RATIOS[el.ratio.value]?el.ratio.value:"1x1",
-  transparent:el.transparent.checked,center:el.center.checked
+  transparent:el.transparent.checked,center:el.center.checked,
+  bgImg:el.bgImg.value,imgFit:el.imgFit.value==='contain'?'contain':'cover',imgZoom:+el.imgZoom.value,imgX:+el.imgX.value,imgY:+el.imgY.value,imgDim:+el.imgDim.value,
+  stSplit:el.stSplit.value,stFmt:el.stFmt.value
 }}
 function write(s){for(const k of KEYS){const e=el[k]; if(e.type==="checkbox")e.checked=!!s[k]; else e.value=s[k]}}
 function dims(s){
@@ -411,6 +492,7 @@ function loadSaved(){
     const raw=localStorage.getItem(STORE); if(!raw)return;
     const d=JSON.parse(raw), s={...DEFAULTS};
     for(const k of KEYS) if(typeof d[k]===typeof DEFAULTS[k]) s[k]=d[k];
+    if(s.bgImg==="user")s.bgImg="";
     write(s);
     if(Number.isFinite(d.seed)) seed0=d.seed>>>0;
   }catch{}
@@ -467,19 +549,21 @@ function layout(s,W,H,seed,margin=MARGIN){
   let r=seed>>>0;
   const rnd=()=>{r=(Math.imul(r,1664525)+1013904223)>>>0;return r/4294967296};
   const y0=(H-((lines.length-1)*gap+size))/2;
-  const items=[];
+  const items=[]; let wc=0;
   lines.forEach((line,li)=>{
     const total=lineWidth(line,size,s.space), y=y0+li*gap;
     let x=s.center?(W-total)/2:margin;
     for(const ch of line){
       const a=adv(ch,size), g=GLYPHS[ch];
+      if(/\s/.test(ch))wc++;
       if(g){
         const k=size/(g.r||g.h), gh=g.h*k, gb=(g.b||0)*k;
         const rr=(rnd()*2-1)*rot, dx=(rnd()*2-1)*jit, dy=(rnd()*2-1)*jit;
-        items.push({ch,cx:x+a/2+dx,cy:y+size+gb-gh/2+dy,w:a,h:gh,a:rr});
+        items.push({ch,cx:x+a/2+dx,cy:y+size+gb-gh/2+dy,w:a,h:gh,a:rr,li,wi:wc});
       }
       x+=a+s.space;
     }
+    wc++;
   });
   return items;
 }
@@ -501,11 +585,132 @@ function overflows(s,W,H){
   const maxW=Math.max(0,...lines.map(l=>lineWidth(l,s.size,s.space)));
   return maxW>W||(lines.length-1)*s.size*s.lh/100+s.size>H;
 }
-function paint(g,items,scale,bg){
+/* ---------- Background images: built-in templates, templates folder, user upload ---------- */
+function rng32(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+const PAL=["#fd5fba","#2c9ced","#fddd0c","#0fb456","#da8fe5","#fd860f"];
+/* Each template draws in logical canvas units (W x H), with u = scale for line widths,
+   and uses a fixed seed, so preview and export always match. */
+const TPL={
+  grid:{draw(g,W,H,u){
+    g.fillStyle="#fbfbf3";g.fillRect(0,0,W,H);
+    const s=64*u; g.strokeStyle="rgba(70,130,210,.28)";g.lineWidth=2*u;g.beginPath();
+    for(let x=s;x<W;x+=s){g.moveTo(x,0);g.lineTo(x,H)}
+    for(let y=s;y<H;y+=s){g.moveTo(0,y);g.lineTo(W,y)}
+    g.stroke();
+    g.strokeStyle="rgba(232,68,159,.45)";g.lineWidth=3*u;g.beginPath();g.moveTo(s*2.5,0);g.lineTo(s*2.5,H);g.stroke();
+  }},
+  dots:{draw(g,W,H,u){
+    g.fillStyle="#f7f2e6";g.fillRect(0,0,W,H);
+    g.fillStyle="#cdbfa2";const s=56*u;
+    for(let y=s/2;y<H;y+=s)for(let x=s/2;x<W;x+=s){g.beginPath();g.arc(x,y,4*u,0,6.2832);g.fill()}
+  }},
+  kraft:{draw(g,W,H,u){
+    g.fillStyle="#d6b88a";g.fillRect(0,0,W,H);
+    const r=rng32(7), n=Math.round(W*H/(u*u)/200);
+    for(let i=0;i<n;i++){
+      g.fillStyle=r()<.5?`rgba(110,72,34,${.1+r()*.14})`:`rgba(255,240,210,${.1+r()*.16})`;
+      const z=(1.5+r()*2)*u; g.fillRect(r()*W,r()*H,z,z);
+    }
+    g.lineCap="round";
+    for(let i=0;i<260;i++){
+      const x=r()*W,y=r()*H,a=r()*6.2832,l=(20+r()*40)*u;
+      g.strokeStyle=r()<.5?"rgba(110,72,34,.12)":"rgba(255,240,210,.18)";g.lineWidth=1.2*u;
+      g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();
+    }
+  }},
+  stripes:{draw(g,W,H,u){
+    g.fillStyle="#ffe7f1";g.fillRect(0,0,W,H);
+    const D=Math.hypot(W,H), w=80*u;
+    g.save();g.translate(W/2,H/2);g.rotate(-Math.PI/9);g.fillStyle="#ffd0e4";
+    for(let x=-D;x<D;x+=w*2)g.fillRect(x,-D,w,D*2);
+    g.restore();
+  }},
+  confetti:{draw(g,W,H,u){
+    g.fillStyle="#fffaf0";g.fillRect(0,0,W,H);
+    const r=rng32(11), n=Math.round(90*W*H/(u*u)/1e6);
+    g.globalAlpha=.6;
+    for(let i=0;i<n;i++){
+      g.fillStyle=PAL[Math.floor(r()*PAL.length)];
+      const w=(16+r()*22)*u,h=(10+r()*16)*u;
+      g.save();g.translate(r()*W,r()*H);g.rotate(r()*6.2832);g.fillRect(-w/2,-h/2,w,h);g.restore();
+    }
+    g.globalAlpha=1;
+  }},
+  sunburst:{draw(g,W,H,u){
+    g.fillStyle="#fff1a8";g.fillRect(0,0,W,H);
+    const D=Math.hypot(W,H), n=24, cx=W/2, cy=H/2;
+    g.fillStyle="#ffe36e";
+    for(let i=0;i<n;i+=2){
+      const a=i*Math.PI*2/n;
+      g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,D,a,a+Math.PI*2/n);g.closePath();g.fill();
+    }
+  }},
+  sunset:{draw(g,W,H){
+    const k=g.createLinearGradient(0,0,0,H);k.addColorStop(0,"#ff9ec7");k.addColorStop(.6,"#ffd6a0");k.addColorStop(1,"#ffe9a8");
+    g.fillStyle=k;g.fillRect(0,0,W,H);
+  }},
+  sky:{draw(g,W,H){
+    const k=g.createLinearGradient(0,0,0,H);k.addColorStop(0,"#7cc8ff");k.addColorStop(1,"#e8f6ff");
+    g.fillStyle=k;g.fillRect(0,0,W,H);
+  }},
+  mat:{draw(g,W,H,u){
+    g.fillStyle="#1b5a49";g.fillRect(0,0,W,H);
+    const gridLines=(step,color,lw)=>{g.strokeStyle=color;g.lineWidth=lw*u;g.beginPath();
+      for(let x=step;x<W;x+=step){g.moveTo(x,0);g.lineTo(x,H)}
+      for(let y=step;y<H;y+=step){g.moveTo(0,y);g.lineTo(W,y)}
+      g.stroke()};
+    gridLines(50*u,"rgba(255,255,255,.14)",1.5); gridLines(250*u,"rgba(255,255,255,.28)",3);
+  }}
+};
+const TPL_ORDER=["grid","dots","kraft","stripes","confetti","sunburst","sunset","sky","mat"];
+const EXT={};            // templates from the templates/ folder: id -> {img,name}
+let userImg=null, userVer=0, extVer=0;
+
+function bgSource(s){
+  if(s.transparent||!s.bgImg)return null;
+  if(s.bgImg==="user")return userImg?{img:userImg}:null;
+  if(s.bgImg.startsWith("tpl:")){const t=TPL[s.bgImg.slice(4)];return t?{draw:t.draw}:null}
+  if(s.bgImg.startsWith("ext:")){const t=EXT[s.bgImg.slice(4)];return t?{img:t.img}:null}
+  return null;
+}
+function drawCover(g,img,W,H,mode,zoom,px,py){
+  const iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height;
+  if(!iw||!ih)return;
+  const base=mode==="contain"?Math.min(W/iw,H/ih):Math.max(W/iw,H/ih), k=base*zoom/100;
+  const dw=iw*k, dh=ih*k;
+  g.drawImage(img,(W-dw)*px/100,(H-dh)*py/100,dw,dh);
+}
+/* Paper colour first, then the image or template, then the optional dimming. */
+function drawBgInto(g,s,W,H,scale){
+  g.setTransform(1,0,0,1,0,0);
+  g.fillStyle=s.bg; g.fillRect(0,0,g.canvas.width,g.canvas.height);
+  const src=bgSource(s); if(!src)return;
+  g.setTransform(scale,0,0,scale,0,0);
+  g.imageSmoothingEnabled=true; g.imageSmoothingQuality="high";
+  if(src.draw)src.draw(g,W,H,Math.min(W,H)/1000);
+  else{
+    drawCover(g,src.img,W,H,s.imgFit,s.imgZoom,s.imgX,s.imgY);
+    if(s.imgDim>0){g.fillStyle=`rgba(0,0,0,${s.imgDim/100})`;g.fillRect(0,0,W,H)}
+  }
+  g.setTransform(1,0,0,1,0,0);
+}
+/* The preview keeps the finished background in a cache so sliders stay smooth. */
+let bgCache={key:"",cv:null};
+function bgLayer(s,W,H,pw,ph){
+  const key=[s.bgImg,s.bg,W,H,pw,ph,s.imgFit,s.imgZoom,s.imgX,s.imgY,s.imgDim,userVer,extVer].join("|");
+  if(bgCache.key===key)return bgCache.cv;
+  const c=bgCache.cv||document.createElement("canvas");
+  if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph}
+  drawBgInto(c.getContext("2d"),s,W,H,pw/W);
+  bgCache={key,cv:c};
+  return c;
+}
+
+function paint(g,items,scale,drawBg){
   const cv=g.canvas;
   g.setTransform(1,0,0,1,0,0);
   g.clearRect(0,0,cv.width,cv.height);
-  if(bg){g.fillStyle=bg;g.fillRect(0,0,cv.width,cv.height)}
+  if(drawBg)drawBg(g);
   g.imageSmoothingEnabled=true; g.imageSmoothingQuality="high";
   for(const it of items){
     const img=images[it.ch]; if(!img)continue;
@@ -526,12 +731,14 @@ function render(){
   const Ph=Math.max(1,Math.round(P*H/W));
   if(canvas.width!==P||canvas.height!==Ph){canvas.width=P;canvas.height=Ph}
   const items=layout(s,W,H,seed0);
-  paint(ctx,items,P/W,s.transparent?null:s.bg);
+  const bgFn=s.transparent?null:(layer=>g=>g.drawImage(layer,0,0))(bgLayer(s,W,H,P,Ph));
+  paint(ctx,items,P/W,bgFn);
   updateUI(s,items,W,H);
 }
 function updateUI(s,items,W,H){
   $("sizeOut").value=s.size; $("spaceOut").value=s.space; $("lhOut").value=s.lh+"%";
   $("rotOut").value=s.rot+"°"; $("randOut").value=s.rand;
+  $("imgZoomOut").value=s.imgZoom+"%"; $("imgXOut").value=s.imgX+"%"; $("imgYOut").value=s.imgY+"%"; $("imgDimOut").value=s.imgDim+"%";
   for(const r of document.querySelectorAll("input[type=range]")){
     r.style.setProperty("--p",((r.value-r.min)/(r.max-r.min)*100)+"%");
   }
@@ -553,12 +760,14 @@ function syncSwatches(){
 
 /* ---------- Export ---------- */
 const frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
-async function renderBlob(){
+const canvasBlob=(cv,type,q)=>new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error("encode")),type,q));
+async function renderBlob(opts={}){
   await frame();
-  const s=read(), [W,H]=dims(s);
+  const s=read(); if(opts.cap)s.quality=Math.min(s.quality,opts.cap);
+  const [W,H]=dims(s);
   const off=document.createElement("canvas"); off.width=W; off.height=H;
-  paint(off.getContext("2d"),layout(s,W,H,seed0),1,s.transparent?null:s.bg);
-  return new Promise((res,rej)=>off.toBlob(b=>b?res(b):rej(new Error("encode")),"image/png"));
+  paint(off.getContext("2d"),layout(s,W,H,seed0),1,s.transparent?null:g=>drawBgInto(g,s,W,H,1));
+  return canvasBlob(off,opts.type||"image/png",opts.q);
 }
 const fx=n=>+n.toFixed(2);
 function glyphPNG(ch){
@@ -576,7 +785,14 @@ function buildSVG(s,items,W,H){
     return `<image id="g-${ch.codePointAt(0)}" x="${fx(-it.w/2)}" y="${fx(-it.h/2)}" width="${fx(it.w)}" height="${fx(it.h)}" xlink:href="${glyphPNG(ch)}"/>`;
   }).join("");
   const uses=items.map(it=>`<use xlink:href="#g-${it.ch.codePointAt(0)}" transform="translate(${fx(it.cx)} ${fx(it.cy)}) rotate(${fx(it.a*180/Math.PI)})"/>`).join("");
-  const bg=s.transparent?"":`<rect width="${W}" height="${H}" fill="${s.bg}"/>`;
+  let bg="";
+  if(!s.transparent){
+    if(bgSource(s)){
+      const c=document.createElement("canvas"); c.width=W; c.height=H;
+      drawBgInto(c.getContext("2d"),s,W,H,1);
+      bg=`<image width="${W}" height="${H}" xlink:href="${c.toDataURL("image/jpeg",.92)}"/>`;
+    }else bg=`<rect width="${W}" height="${H}" fill="${s.bg}"/>`;
+  }
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defs}</defs>${bg}${uses}</svg>`;
 }
 function download(blob,name){
@@ -590,10 +806,11 @@ function toast(msg,ms=2200){
   const t=$("toast"); t.textContent=msg; t.classList.add("show");
   clearTimeout(toastTimer); if(ms)toastTimer=setTimeout(()=>t.classList.remove("show"),ms);
 }
+const hideToast=()=>$("toast").classList.remove("show");
 async function task(busyKey,fn,doneKey){
   const btns=document.querySelectorAll(".actions .btn");
   btns.forEach(b=>b.disabled=true); $("actions").setAttribute("aria-busy","true"); toast(T(busyKey),0);
-  try{await fn(); toast(T(doneKey))}
+  try{const r=await fn(); if(r===false)hideToast(); else toast(typeof r==="string"?r:T(doneKey))}
   catch(e){toast(T("fail"),3200)}
   finally{btns.forEach(b=>b.disabled=false); $("actions").removeAttribute("aria-busy")}
 }
@@ -637,6 +854,116 @@ function heroPlay(){
   heroRaf=requestAnimationFrame(tick);
 }
 
+/* ---------- Stickers (ZIP) and Share ---------- */
+const CRC_TABLE=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_TABLE[(c^u8[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+/* Minimal ZIP writer ("stored", no compression: PNG and WebP are already compressed). */
+function makeZip(files){
+  const enc=new TextEncoder(), chunks=[], central=[], now=new Date();
+  const dosTime=((now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1))&0xFFFF;
+  const dosDate=(((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate())&0xFFFF;
+  let offset=0;
+  for(const f of files){
+    const name=enc.encode(f.name), crc=crc32(f.data), size=f.data.length;
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(6,0x0800,true); lh.setUint16(8,0,true);
+    lh.setUint16(10,dosTime,true); lh.setUint16(12,dosDate,true); lh.setUint32(14,crc,true);
+    lh.setUint32(18,size,true); lh.setUint32(22,size,true); lh.setUint16(26,name.length,true); lh.setUint16(28,0,true);
+    chunks.push(new Uint8Array(lh.buffer),name,f.data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true); ch.setUint16(4,20,true); ch.setUint16(6,20,true); ch.setUint16(8,0x0800,true); ch.setUint16(10,0,true);
+    ch.setUint16(12,dosTime,true); ch.setUint16(14,dosDate,true); ch.setUint32(16,crc,true);
+    ch.setUint32(20,size,true); ch.setUint32(24,size,true); ch.setUint16(28,name.length,true);
+    ch.setUint32(42,offset,true);
+    central.push(new Uint8Array(ch.buffer),name);
+    offset+=30+name.length+size;
+  }
+  const cdSize=central.reduce((a,c)=>a+c.length,0);
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true); end.setUint16(8,files.length,true); end.setUint16(10,files.length,true);
+  end.setUint32(12,cdSize,true); end.setUint32(16,offset,true);
+  return new Blob([...chunks,...central,new Uint8Array(end.buffer)],{type:"application/zip"});
+}
+const webpOK=(()=>{try{const c=document.createElement("canvas");c.width=c.height=1;return c.toDataURL("image/webp").startsWith("data:image/webp")}catch{return false}})();
+function fixStickerFormat(){
+  if(webpOK)return;
+  const o=el.stFmt.querySelector('option[value="wa"]'); if(o)o.remove();
+  if(el.stFmt.value==="wa"||!el.stFmt.value)el.stFmt.value="png";
+}
+const slug=t=>(t.replace(/[^A-Z0-9]/g,"")||"x").slice(0,16);
+const charName=ch=>/^[A-Z0-9]$/.test(ch)?"letter-"+ch:"symbol-"+ch.codePointAt(0).toString(16);
+function stickerGroups(items,mode){
+  if(mode==="letter"){
+    const seen=new Set(), out=[];
+    for(const it of items){if(seen.has(it.ch))continue;seen.add(it.ch);out.push({name:charName(it.ch),items:[it]})}
+    return out;
+  }
+  const key=mode==="line"?"li":"wi", map=new Map();
+  for(const it of items){if(!map.has(it[key]))map.set(it[key],[]);map.get(it[key]).push(it)}
+  return [...map.values()].map((arr,i)=>({
+    name:(mode==="line"?"line-":"word-")+String(i+1).padStart(2,"0")+"-"+slug(arr.map(a=>a.ch).join("")),
+    items:arr
+  }));
+}
+/* Draws one group of glyphs, with the same arrangement as the preview, on a transparent canvas. */
+function renderSticker(group,fmt){
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  for(const it of group.items){
+    const c=Math.cos(it.a), s=Math.sin(it.a);
+    for(const [dx,dy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+      const lx=dx*it.w/2, ly=dy*it.h/2, px=it.cx+lx*c-ly*s, py=it.cy+lx*s+ly*c;
+      x0=Math.min(x0,px);y0=Math.min(y0,py);x1=Math.max(x1,px);y1=Math.max(y1,py);
+    }
+  }
+  const bw=x1-x0, bh=y1-y0;
+  let cw,chh,k,ox,oy;
+  if(fmt==="trim"){const pad=Math.max(24,.04*Math.max(bw,bh));k=1;cw=Math.ceil(bw+2*pad);chh=Math.ceil(bh+2*pad);ox=oy=pad}
+  else{k=Math.min(480/bw,480/bh);cw=chh=512;ox=(512-bw*k)/2;oy=(512-bh*k)/2}
+  const cv=document.createElement("canvas"); cv.width=cw; cv.height=chh;
+  const g=cv.getContext("2d"); g.imageSmoothingEnabled=true; g.imageSmoothingQuality="high";
+  for(const it of group.items){
+    const img=images[it.ch]; if(!img)continue;
+    const c=Math.cos(it.a)*k, s=Math.sin(it.a)*k;
+    g.setTransform(c,s,-s,c,(it.cx-x0)*k+ox,(it.cy-y0)*k+oy);
+    g.drawImage(img,-it.w/2,-it.h/2,it.w,it.h);
+  }
+  return cv;
+}
+async function encodeUnder(cv,type,limit){
+  let q=.92,b;
+  for(let i=0;i<7;i++){b=await canvasBlob(cv,type,q);if(b.size<=limit)return b;q-=.1}
+  return b;
+}
+async function makeStickers(){
+  const s=read(), [W,H]=dims(s);
+  let groups=stickerGroups(layout(s,W,H,seed0),s.stSplit);
+  if(!groups.length)return T("stNone");
+  const capped=groups.length>60; if(capped)groups=groups.slice(0,60);
+  const files=[];
+  for(let i=0;i<groups.length;i++){
+    toast(`${T("busySt")} ${i+1}/${groups.length}`,0);
+    if(i%4===0)await frame();
+    const cv=renderSticker(groups[i],s.stFmt);
+    const blob=s.stFmt==="wa"&&webpOK?await encodeUnder(cv,"image/webp",100000):await canvasBlob(cv,"image/png");
+    files.push({name:`${groups[i].name}.${blob.type==="image/webp"?"webp":"png"}`,data:new Uint8Array(await blob.arrayBuffer())});
+  }
+  download(makeZip(files),"ayo-senyumlah-stickers.zip");
+  return T("doneSt",files.length)+(capped?" · "+T("stCap"):"");
+}
+const canShareFiles=(()=>{
+  try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([new Blob(["x"])],"a.png",{type:"image/png"})]}))}
+  catch{return false}
+})();
+/* The image is rendered at up to 2048 px so it is ready while the tap is still fresh. */
+async function shareImage(){
+  const jpg=!read().transparent;
+  const blob=await renderBlob({cap:2048,type:jpg?"image/jpeg":"image/png",q:.92});
+  const file=new File([blob],"ayo-senyumlah."+(jpg?"jpg":"png"),{type:blob.type});
+  try{await navigator.share({files:[file],title:"Ayo Senyumlah"})}
+  catch(e){if(!e||e.name!=="AbortError")throw e}
+  return false;
+}
+
 /* ---------- Glyph picker (built on first open) ---------- */
 function buildChips(){
   const box=$("chipsBox");
@@ -663,6 +990,90 @@ function labelChips(){
   }
 }
 
+/* ---------- Background tiles, upload, drag and drop ---------- */
+function makeTile(value,labelFn,thumb,icon){
+  const b=document.createElement("button");
+  b.type="button"; b.className="tile"; b.dataset.bg=value; b.setAttribute("aria-pressed","false"); b._label=labelFn;
+  if(thumb){const c=document.createElement("canvas");c.width=c.height=144;thumb(c.getContext("2d"));b.appendChild(c)}
+  else{const i=document.createElement("span");i.className="ico";i.setAttribute("aria-hidden","true");i.textContent=icon;b.appendChild(i)}
+  return b;
+}
+const thumbImage=img=>g=>{g.fillStyle="#fff";g.fillRect(0,0,144,144);drawCover(g,img,144,144,"cover",100,50,50)};
+function labelTiles(){
+  for(const b of document.querySelectorAll(".tile")){const l=b._label();b.setAttribute("aria-label",l);b.title=l}
+}
+function syncBg(){
+  const v=el.bgImg.value;
+  for(const b of document.querySelectorAll(".tile[data-bg]"))b.setAttribute("aria-pressed",String(b.dataset.bg===v));
+  $("imgOpts").hidden=!((v==="user"&&userImg)||v.startsWith("ext:"));
+}
+function buildTiles(){
+  const box=$("bgTiles");
+  box.appendChild(makeTile("",()=>T("t_none"),null,"\u2715"));
+  const up=makeTile("__upload",()=>T("t_upload"),null,"+"); up.dataset.action="upload"; up.removeAttribute("aria-pressed"); box.appendChild(up);
+  for(const id of TPL_ORDER){
+    box.appendChild(makeTile("tpl:"+id,()=>T("t_"+id),g=>{g.setTransform(.144,0,0,.144,0,0);TPL[id].draw(g,1000,1000,1)}));
+  }
+}
+function setUserTile(){
+  let b=document.querySelector('.tile[data-bg="user"]');
+  if(!b){
+    b=makeTile("user",()=>T("t_user"),thumbImage(userImg));
+    document.querySelector('.tile[data-action="upload"]').after(b);
+  }else{
+    const c=b.querySelector("canvas"); thumbImage(userImg)(c.getContext("2d"));
+  }
+  labelTiles();
+}
+function clearUser(){
+  userImg=null; userVer++;
+  const b=document.querySelector('.tile[data-bg="user"]'); if(b)b.remove();
+}
+async function decodeFile(file){
+  if(window.createImageBitmap){
+    try{return await createImageBitmap(file,{imageOrientation:"from-image"})}catch{}
+    try{return await createImageBitmap(file)}catch{}
+  }
+  const url=URL.createObjectURL(file);
+  try{
+    return await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  }finally{setTimeout(()=>URL.revokeObjectURL(url),4000)}
+}
+async function loadUserFile(file){
+  if(!file||!/^image\//.test(file.type)||file.size>30e6){toast(T("errImage"),3000);return}
+  try{
+    const src=await decodeFile(file);
+    const sw=src.naturalWidth||src.width, sh=src.naturalHeight||src.height;
+    const k=Math.min(1,4096/Math.max(sw,sh));
+    const c=document.createElement("canvas"); c.width=Math.max(1,Math.round(sw*k)); c.height=Math.max(1,Math.round(sh*k));
+    const g=c.getContext("2d"); g.imageSmoothingQuality="high"; g.drawImage(src,0,0,c.width,c.height);
+    if(src.close)src.close();
+    userImg=c; userVer++;
+    el.bgImg.value="user"; el.transparent.checked=false;
+    el.imgZoom.value=100; el.imgX.value=50; el.imgY.value=50;
+    setUserTile(); syncBg(); schedule(); scheduleSave(); toast(T("imgLoaded"));
+  }catch{toast(T("errImage"),3000)}
+}
+/* Optional templates folder: templates/manifest.json lists images placed next to index.html. */
+const extName=t=>typeof t.name==="string"?t.name:(t.name&&(t.name[lang]||t.name.en))||t.id;
+async function loadManifest(){
+  try{
+    const r=await fetch("templates/manifest.json",{cache:"no-cache"});
+    if(!r.ok)return;
+    const list=(await r.json()).templates;
+    if(!Array.isArray(list))return;
+    for(const t of list){
+      if(!t||!/^[\w-]+$/.test(t.id||"")||!/^[\w\- .]+\.(png|jpe?g|webp|avif|gif)$/i.test(t.file||""))continue;
+      const img=await new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src="templates/"+t.file});
+      if(!img)continue;
+      EXT[t.id]={img,name:t.name};
+      const b=makeTile("ext:"+t.id,()=>extName(t),thumbImage(img));
+      $("bgTiles").appendChild(b);
+    }
+    extVer++; labelTiles(); syncBg(); schedule();
+  }catch{}
+}
+
 /* ---------- Language ---------- */
 function applyLang(){
   document.documentElement.lang=lang;
@@ -670,7 +1081,7 @@ function applyLang(){
   for(const n of document.querySelectorAll("[data-i18n-aria]"))n.setAttribute("aria-label",T(n.dataset.i18nAria));
   for(const n of document.querySelectorAll("[data-i18n-ph]"))n.placeholder=T(n.dataset.i18nPh);
   for(const b of document.querySelectorAll(".lang button"))b.setAttribute("aria-pressed",String(b.dataset.lang===lang));
-  labelChips();
+  labelChips(); labelTiles();
   render();
 }
 
@@ -694,12 +1105,28 @@ $("fit").onclick=()=>{
   el.size.dispatchEvent(new Event("input",{bubbles:true}));
   toast(T("fitDone"));
 };
+$("bgTiles").addEventListener("click",e=>{
+  const b=e.target.closest(".tile"); if(!b)return;
+  if(b.dataset.action==="upload"){$("bgFile").click();return}
+  el.bgImg.value=b.dataset.bg; el.transparent.checked=false;
+  syncBg(); schedule(); scheduleSave();
+});
+$("bgFile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(f)loadUserFile(f)});
+const hasFiles=e=>e.dataTransfer&&Array.from(e.dataTransfer.types||[]).includes("Files");
+for(const ev of["dragenter","dragover"])document.addEventListener(ev,e=>{if(hasFiles(e)){e.preventDefault();sheet.classList.add("drop")}});
+document.addEventListener("dragleave",e=>{if(!e.relatedTarget)sheet.classList.remove("drop")});
+document.addEventListener("drop",e=>{
+  if(!hasFiles(e))return;
+  e.preventDefault(); sheet.classList.remove("drop");
+  const f=Array.from(e.dataTransfer.files).find(f=>/^image\//.test(f.type));
+  if(f)loadUserFile(f); else toast(T("errImage"),3000);
+});
 $("regen").onclick=()=>{
   seed0=Date.now()>>>0; schedule(); scheduleSave();
   layoutHero(); heroPlay();
 };
 $("reset").onclick=()=>{
-  write(DEFAULTS); seed0=1; syncSwatches(); schedule();
+  write(DEFAULTS); seed0=1; clearUser(); fixStickerFormat(); syncSwatches(); syncBg(); schedule();
   try{localStorage.removeItem(STORE)}catch{}
   layoutHero(); heroPlay(); toast(T("resetDone"));
 };
@@ -709,6 +1136,8 @@ $("svg").onclick=()=>task("busySvg",async()=>{
   const s=read(), [W,H]=dims(s);
   download(new Blob([buildSVG(s,layout(s,W,H,seed0),W,H)],{type:"image/svg+xml;charset=utf-8"}),"ayo-senyumlah-specimen.svg");
 },"doneSvg");
+$("stDl").onclick=()=>task("busySt",makeStickers,"doneSt");
+if(canShareFiles){$("share").hidden=false;$("share").onclick=()=>task("busyShare",shareImage,null)}
 if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
   $("copy").hidden=false;
   $("copy").onclick=()=>task("busyImg",()=>navigator.clipboard.write([new ClipboardItem({"image/png":renderBlob()})]),"doneImg");
@@ -751,11 +1180,12 @@ if("ResizeObserver" in window){
 }
 
 /* ---------- Start ---------- */
-loadSaved(); syncSwatches(); applyLang();
+buildTiles(); loadSaved(); fixStickerFormat(); syncSwatches(); syncBg(); applyLang();
 ready.then(()=>{
   composeAccents();
   $("chipsBox").replaceChildren(); if($("glyphs").open)buildChips();
   render(); layoutHero(); heroPlay();
+  loadManifest();
 });
 })();
 
