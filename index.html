@@ -66,7 +66,7 @@ body{
 
 /* Stage: a sheet of paper on the cutting mat */
 .sheet{
-  position:relative;width:min(100%,calc((100vh - 140px) * var(--ar,1)));width:min(100%,calc((100dvh - 140px) * var(--ar,1)));
+  position:relative;width:min(100%,calc((100vh - var(--reserve,140px)) * var(--ar,1)));width:min(100%,calc((100dvh - var(--reserve,140px)) * var(--ar,1)));
   aspect-ratio:var(--ar,1);margin:0 auto;border-radius:6px;
   box-shadow:0 20px 40px -16px rgba(0,0,0,.7);
 }
@@ -171,6 +171,30 @@ input[type=color]{width:44px;height:32px;padding:2px;border:2px solid var(--line
 .optsbox{display:grid;gap:12px;padding:12px;border-radius:12px;background:var(--paper-soft)}
 .optsbox[hidden]{display:none}
 .sheet.drop{outline:3px dashed var(--yellow);outline-offset:8px}
+.metabar{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center;align-items:center;margin-top:14px}
+.metabar .meta{margin:0}
+.pill{font:inherit;font-weight:800;font-size:13px;min-height:36px;padding:0 14px;border-radius:99px;border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+body.editing{--reserve:310px}
+body.editing .sheet canvas{touch-action:none;cursor:crosshair}
+.dock{
+  position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;
+  width:min(560px,calc(100vw - 24px));background:#fff;color:var(--ink);border-radius:16px;padding:12px 14px;
+  box-shadow:0 16px 40px -8px rgba(0,0,0,.7);display:grid;gap:8px;
+}
+.dock[hidden]{display:none}
+.dock :focus-visible{outline-color:var(--blue)}
+.dockrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dockrow strong{font-size:15px}
+.dockfields{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+.dockfields[hidden]{display:none}
+.mini{font:inherit;font-weight:800;font-size:13px;min-height:38px;min-width:38px;padding:0 12px;border-radius:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.mini-primary{background:var(--yellow)}
+.mini[disabled]{opacity:.45;cursor:default}
+body.editing .toast{bottom:calc(230px + env(safe-area-inset-bottom))}
+#ovPrev,#ovNext{font-size:22px;line-height:1;padding:0 14px}
+.gifrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hint[hidden]{display:none}
 .note{margin:20px 0 0;max-width:64ch;font-size:13px;color:rgba(255,255,255,.78)}
 .toast{
   position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));z-index:50;max-width:calc(100vw - 32px);
@@ -198,6 +222,7 @@ input[type=color]{width:44px;height:32px;padding:2px;border:2px solid var(--line
 /* Desktop: settings on the left, sheet on the right */
 @media(min-width:900px){
   .page{--gutter:24px}
+  .dock{left:auto;right:max(24px,calc((100vw - 1280px)/2 + 24px));transform:none;width:min(560px,calc(100vw - 440px))}
   .app{grid-template-columns:minmax(330px,390px) minmax(0,1fr);gap:28px;grid-template-areas:"controls stage"}
   .stage{grid-area:stage;position:sticky;top:16px}
   .controls{position:sticky;top:16px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
@@ -223,7 +248,10 @@ input[type=color]{width:44px;height:32px;padding:2px;border:2px solid var(--line
   <main class="app">
     <section class="stage" aria-label="Preview" data-i18n-aria="preview">
       <div class="sheet" id="sheet"><canvas id="c" role="img" aria-label="Preview" width="600" height="600"></canvas></div>
-      <p class="meta" id="meta"></p>
+      <div class="metabar">
+        <p class="meta" id="meta"></p>
+        <button type="button" class="pill" id="editToggle" aria-pressed="false" data-i18n="editLetters">Edit letters</button>
+      </div>
     </section>
 
     <section class="controls" id="controls" aria-label="Settings" data-i18n-aria="settings">
@@ -313,6 +341,46 @@ input[type=color]{width:44px;height:32px;padding:2px;border:2px solid var(--line
       </div>
 
       <div class="group">
+        <h2 data-i18n="linkTitle">Share a link</h2>
+        <p class="hint" data-i18n="linkHint">Copies a link that opens this exact lettering, including any letters you moved. Uploaded images are not included.</p>
+        <button type="button" class="btn" id="copyLink" data-i18n="copyLink">Copy link</button>
+      </div>
+
+      <div class="group">
+        <h2 data-i18n="gifTitle">Animation (GIF)</h2>
+        <p class="hint" data-i18n="gifHint">Turns your lettering into a looping GIF, using the current background and canvas shape. GIFs are limited to 256 colors, so gradients may look banded.</p>
+        <p class="hint warn" id="gifTransHint" hidden data-i18n="gifTrans">Transparent background: GIF edges look slightly rough, which is a limit of the format.</p>
+        <div class="field">
+          <label for="gifStyle" data-i18n="gifStyle">Style</label><span></span>
+          <select id="gifStyle" style="grid-column:1/-1">
+            <option value="pop" data-i18n="gs_pop">Pop in</option>
+            <option value="wiggle" data-i18n="gs_wiggle">Stop-motion wiggle</option>
+            <option value="wave" data-i18n="gs_wave">Wave</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="gifSpeed" data-i18n="gifSpeed">Speed</label><span></span>
+          <select id="gifSpeed" style="grid-column:1/-1">
+            <option value="slow" data-i18n="gp_slow">Slow</option>
+            <option value="normal" data-i18n="gp_normal" selected>Normal</option>
+            <option value="fast" data-i18n="gp_fast">Fast</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="gifSize" data-i18n="gifSize">GIF size (long edge)</label><span></span>
+          <select id="gifSize" style="grid-column:1/-1">
+            <option value="360">360 px</option>
+            <option value="540" selected>540 px</option>
+            <option value="720">720 px</option>
+          </select>
+        </div>
+        <div class="gifrow">
+          <button type="button" class="btn" id="gifPreview" aria-pressed="false">Preview animation</button>
+          <button type="button" class="btn btn-primary" id="gifMake" data-i18n="gifMake">Create GIF</button>
+        </div>
+      </div>
+
+      <div class="group">
         <h2 data-i18n="stickers">Stickers</h2>
         <p class="hint" data-i18n="stickerHint">Each word or letter becomes its own transparent image in one ZIP. Import them into WhatsApp with any sticker maker app.</p>
         <div class="field">
@@ -345,6 +413,25 @@ input[type=color]{width:44px;height:32px;padding:2px;border:2px solid var(--line
   </main>
 
   <p class="note" data-i18n="note">Works offline.</p>
+</div>
+<div class="dock" id="dock" role="region" aria-label="Edit letters" data-i18n-aria="editLetters" hidden>
+  <div class="dockrow">
+    <strong id="dockTitle"></strong>
+    <span class="dockrow">
+      <button type="button" class="mini" id="ovPrev" aria-label="Previous letter" data-i18n-aria="prevL">‹</button>
+      <button type="button" class="mini" id="ovNext" aria-label="Next letter" data-i18n-aria="nextL">›</button>
+      <button type="button" class="mini mini-primary" id="editDone" data-i18n="done">Done</button>
+    </span>
+  </div>
+  <div class="dockfields" id="dockFields" hidden>
+    <div class="field"><label for="ovRot" data-i18n="ovRot">Rotate</label><output id="ovRotOut" for="ovRot">0°</output><input id="ovRot" type="range" min="-180" max="180" value="0"></div>
+    <div class="field"><label for="ovSc" data-i18n="size">Size</label><output id="ovScOut" for="ovSc">100%</output><input id="ovSc" type="range" min="50" max="200" value="100"></div>
+  </div>
+  <p class="hint" id="dockHint" style="margin:0"></p>
+  <div class="dockrow">
+    <button type="button" class="link" id="ovReset" data-i18n="ovReset">Reset letter</button>
+    <button type="button" class="link" id="ovResetAll" data-i18n="ovResetAll">Reset all letters</button>
+  </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="position:fixed;inset:auto 16px 16px;background:#fff;color:#1c2230;padding:12px;border-radius:10px">This generator needs JavaScript.</p></noscript>
@@ -409,6 +496,15 @@ const I18N={
     t_none:"No image",t_upload:"Upload your image",t_user:"Your image",
     t_grid:"Notebook grid",t_dots:"Dot grid",t_kraft:"Kraft paper",t_stripes:"Stripes",t_confetti:"Confetti",t_sunburst:"Sunburst",t_sunset:"Sunset",t_sky:"Sky",t_mat:"Cutting mat",
     errImage:"Could not read this image.",imgLoaded:"Image added",
+    editLetters:"Edit letters",pickLetter:"Tap a letter in the preview, then drag it to move it.",letterN:c=>`Letter “${c}”`,
+    ovRot:"Rotate",ovReset:"Reset letter",ovResetAll:"Reset all letters",prevL:"Previous letter",nextL:"Next letter",
+    linkTitle:"Share a link",linkHint:"Copies a link that opens this exact lettering, including any letters you moved. Uploaded images are not included.",
+    copyLink:"Copy link",linkCopied:"Link copied",linkBad:"This link could not be read.",
+    gifTitle:"Animation (GIF)",gifHint:"Turns your lettering into a looping GIF, using the current background and canvas shape. GIFs are limited to 256 colors, so gradients may look banded.",
+    gifTrans:"Transparent background: GIF edges look slightly rough, which is a limit of the format.",
+    gifStyle:"Style",gs_pop:"Pop in",gs_wiggle:"Stop-motion wiggle",gs_wave:"Wave",gifSpeed:"Speed",gp_slow:"Slow",gp_normal:"Normal",gp_fast:"Fast",
+    gifSize:"GIF size (long edge)",gifPreview:"Preview animation",gifStop:"Stop preview",gifMake:"Create GIF",busyGif:"Making GIF…",
+    gifProg:(i,n)=>`Making GIF ${i}/${n}…`,doneGif:kb=>`GIF saved (${kb})`,gifNone:"Nothing to animate. Type some text first.",
     share:"Share",busyShare:"Preparing image…",
     stickers:"Stickers",stickerHint:"Each word or letter becomes its own transparent image in one ZIP. Import them into WhatsApp with any sticker maker app.",
     stSplit:"Split into",sp_word:"Words",sp_letter:"Letters (unique)",sp_line:"Lines",
@@ -442,6 +538,15 @@ const I18N={
     t_none:"Tanpa gambar",t_upload:"Unggah gambar Anda",t_user:"Gambar Anda",
     t_grid:"Buku kotak-kotak",t_dots:"Titik-titik",t_kraft:"Kertas kraft",t_stripes:"Garis-garis",t_confetti:"Konfeti",t_sunburst:"Sinar matahari",t_sunset:"Senja",t_sky:"Langit",t_mat:"Alas potong",
     errImage:"Gambar tidak bisa dibaca.",imgLoaded:"Gambar ditambahkan",
+    editLetters:"Edit huruf",pickLetter:"Ketuk huruf di pratinjau, lalu seret untuk memindahkannya.",letterN:c=>`Huruf “${c}”`,
+    ovRot:"Putar",ovReset:"Atur ulang huruf",ovResetAll:"Atur ulang semua huruf",prevL:"Huruf sebelumnya",nextL:"Huruf berikutnya",
+    linkTitle:"Bagikan tautan",linkHint:"Menyalin tautan yang membuka tulisan ini persis sama, termasuk huruf yang Anda geser. Gambar unggahan tidak ikut.",
+    copyLink:"Salin tautan",linkCopied:"Tautan disalin",linkBad:"Tautan ini tidak bisa dibaca.",
+    gifTitle:"Animasi (GIF)",gifHint:"Mengubah tulisan Anda menjadi GIF yang berulang, memakai latar dan bentuk kanvas saat ini. GIF dibatasi 256 warna, jadi gradasi bisa terlihat berundak.",
+    gifTrans:"Latar transparan: tepi GIF terlihat agak kasar, ini batasan format GIF.",
+    gifStyle:"Gaya",gs_pop:"Muncul satu per satu",gs_wiggle:"Getar stop-motion",gs_wave:"Gelombang",gifSpeed:"Kecepatan",gp_slow:"Pelan",gp_normal:"Normal",gp_fast:"Cepat",
+    gifSize:"Ukuran GIF (sisi terpanjang)",gifPreview:"Pratinjau animasi",gifStop:"Hentikan pratinjau",gifMake:"Buat GIF",busyGif:"Membuat GIF…",
+    gifProg:(i,n)=>`Membuat GIF ${i}/${n}…`,doneGif:kb=>`GIF tersimpan (${kb})`,gifNone:"Tidak ada yang dianimasikan. Ketik teks dulu.",
     share:"Bagikan",busyShare:"Menyiapkan gambar…",
     stickers:"Stiker",stickerHint:"Tiap kata atau huruf menjadi gambar transparan terpisah dalam satu ZIP. Impor ke WhatsApp lewat aplikasi pembuat stiker.",
     stSplit:"Pisahkan per",sp_word:"Kata",sp_letter:"Huruf (unik)",sp_line:"Baris",
@@ -466,7 +571,7 @@ const T=(k,...a)=>{const v=I18N[lang][k];return typeof v==="function"?v(...a):v}
 
 /* ---------- Settings ---------- */
 const SPACE_ADV=.38, UNKNOWN_ADV=.42, MARGIN=60;
-const DEFAULTS={txt:"AYO SENYUMLAH!",size:260,space:10,lh:118,rot:6,rand:4,bg:"#ffffff",quality:"3840",ratio:"1x1",transparent:false,center:true,bgImg:"",imgFit:"cover",imgZoom:100,imgX:50,imgY:50,imgDim:0,stSplit:"word",stFmt:"wa"};
+const DEFAULTS={txt:"AYO SENYUMLAH!",size:260,space:10,lh:118,rot:6,rand:4,bg:"#ffffff",quality:"3840",ratio:"1x1",transparent:false,center:true,bgImg:"",imgFit:"cover",imgZoom:100,imgX:50,imgY:50,imgDim:0,stSplit:"word",stFmt:"wa",gifStyle:"pop",gifSpeed:"normal",gifSize:"540"};
 const KEYS=Object.keys(DEFAULTS);
 const STORE="ayo-senyumlah:specimen:v1";
 const RATIOS={"1x1":[1,1],"4x5":[4,5],"9x16":[9,16],"16x9":[16,9]};
@@ -480,7 +585,7 @@ function read(){return{
   bg:el.bg.value,quality:+el.quality.value||3840,ratio:RATIOS[el.ratio.value]?el.ratio.value:"1x1",
   transparent:el.transparent.checked,center:el.center.checked,
   bgImg:el.bgImg.value,imgFit:el.imgFit.value==='contain'?'contain':'cover',imgZoom:+el.imgZoom.value,imgX:+el.imgX.value,imgY:+el.imgY.value,imgDim:+el.imgDim.value,
-  stSplit:el.stSplit.value,stFmt:el.stFmt.value
+  stSplit:el.stSplit.value,stFmt:el.stFmt.value,gifStyle:el.gifStyle.value,gifSpeed:el.gifSpeed.value,gifSize:el.gifSize.value,ov:overrides
 }}
 function write(s){for(const k of KEYS){const e=el[k]; if(e.type==="checkbox")e.checked=!!s[k]; else e.value=s[k]}}
 function dims(s){
@@ -492,6 +597,7 @@ function loadSaved(){
     const raw=localStorage.getItem(STORE); if(!raw)return;
     const d=JSON.parse(raw), s={...DEFAULTS};
     for(const k of KEYS) if(typeof d[k]===typeof DEFAULTS[k]) s[k]=d[k];
+    overrides=cleanOv(d.ov);
     if(s.bgImg==="user")s.bgImg="";
     write(s);
     if(Number.isFinite(d.seed)) seed0=d.seed>>>0;
@@ -549,7 +655,7 @@ function layout(s,W,H,seed,margin=MARGIN){
   let r=seed>>>0;
   const rnd=()=>{r=(Math.imul(r,1664525)+1013904223)>>>0;return r/4294967296};
   const y0=(H-((lines.length-1)*gap+size))/2;
-  const items=[]; let wc=0;
+  const items=[]; let wc=0, ci=0;
   lines.forEach((line,li)=>{
     const total=lineWidth(line,size,s.space), y=y0+li*gap;
     let x=s.center?(W-total)/2:margin;
@@ -559,11 +665,14 @@ function layout(s,W,H,seed,margin=MARGIN){
       if(g){
         const k=size/(g.r||g.h), gh=g.h*k, gb=(g.b||0)*k;
         const rr=(rnd()*2-1)*rot, dx=(rnd()*2-1)*jit, dy=(rnd()*2-1)*jit;
-        items.push({ch,cx:x+a/2+dx,cy:y+size+gb-gh/2+dy,w:a,h:gh,a:rr,li,wi:wc});
+        const ov=s.ov&&s.ov[ci];
+        let sc=1,er=0,ox=0,oy=0;
+        if(ov){sc=ov.sc||1;er=(ov.rot||0)*Math.PI/180;ox=(ov.dx||0)*size;oy=(ov.dy||0)*size}
+        items.push({ch,cx:x+a/2+dx+ox,cy:y+size+gb-gh/2+dy+oy,w:a*sc,h:gh*sc,a:rr+er,sc,li,wi:wc,ci});
       }
-      x+=a+s.space;
+      x+=a+s.space; ci++;
     }
-    wc++;
+    wc++; ci++;
   });
   return items;
 }
@@ -713,11 +822,13 @@ function paint(g,items,scale,drawBg){
   if(drawBg)drawBg(g);
   g.imageSmoothingEnabled=true; g.imageSmoothingQuality="high";
   for(const it of items){
-    const img=images[it.ch]; if(!img)continue;
+    const img=images[it.ch]; if(!img||it.w<=0||(it.al!==undefined&&it.al<=0))continue;
     const c=Math.cos(it.a)*scale, s=Math.sin(it.a)*scale;
     g.setTransform(c,s,-s,c,it.cx*scale,it.cy*scale);
+    g.globalAlpha=it.al===undefined?1:it.al;
     g.drawImage(img,-it.w/2,-it.h/2,it.w,it.h);
   }
+  g.globalAlpha=1;
   g.setTransform(1,0,0,1,0,0);
 }
 
@@ -725,6 +836,7 @@ function paint(g,items,scale,drawBg){
 let raf=0;
 function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
 function render(){
+  if(animTimer)stopPreview();
   const s=read(), [W,H]=dims(s);
   sheet.style.setProperty("--ar",(W/H).toFixed(5));
   const P=Math.max(200,Math.min(W,Math.round((sheet.clientWidth||320)*Math.min(devicePixelRatio||1,2))));
@@ -733,6 +845,12 @@ function render(){
   const items=layout(s,W,H,seed0);
   const bgFn=s.transparent?null:(layer=>g=>g.drawImage(layer,0,0))(bgLayer(s,W,H,P,Ph));
   paint(ctx,items,P/W,bgFn);
+  lastItems=items; lastW=W; lastH=H;
+  if(sel!=null){
+    const it=items.find(i=>i.ci===sel);
+    if(!it){sel=null;syncDock()}
+    else if(editing)drawSelection(ctx,it,P/W);
+  }
   updateUI(s,items,W,H);
 }
 function updateUI(s,items,W,H){
@@ -752,6 +870,7 @@ function updateUI(s,items,W,H){
   if(skipped.length){warn.textContent=T("warn",skipped.slice(0,8).concat(skipped.length>8?["…"]:[]));warn.hidden=false}
   else warn.hidden=true;
   $("over").hidden=!overflows(s,W,H);
+  $("gifTransHint").hidden=!s.transparent;
 }
 function syncSwatches(){
   const v=el.bg.value.toLowerCase();
@@ -782,9 +901,10 @@ function buildSVG(s,items,W,H){
   for(const it of items) if(!first[it.ch]) first[it.ch]=it;
   const defs=Object.keys(first).map(ch=>{
     const it=first[ch];
-    return `<image id="g-${ch.codePointAt(0)}" x="${fx(-it.w/2)}" y="${fx(-it.h/2)}" width="${fx(it.w)}" height="${fx(it.h)}" xlink:href="${glyphPNG(ch)}"/>`;
+    const sc=it.sc||1, bw=it.w/sc, bh=it.h/sc;
+    return `<image id="g-${ch.codePointAt(0)}" x="${fx(-bw/2)}" y="${fx(-bh/2)}" width="${fx(bw)}" height="${fx(bh)}" xlink:href="${glyphPNG(ch)}"/>`;
   }).join("");
-  const uses=items.map(it=>`<use xlink:href="#g-${it.ch.codePointAt(0)}" transform="translate(${fx(it.cx)} ${fx(it.cy)}) rotate(${fx(it.a*180/Math.PI)})"/>`).join("");
+  const uses=items.map(it=>`<use xlink:href="#g-${it.ch.codePointAt(0)}" transform="translate(${fx(it.cx)} ${fx(it.cy)}) rotate(${fx(it.a*180/Math.PI)})${it.sc&&it.sc!==1?` scale(${fx(it.sc)})`:""}"/>`).join("");
   let bg="";
   if(!s.transparent){
     if(bgSource(s)){
@@ -964,6 +1084,312 @@ async function shareImage(){
   return false;
 }
 
+/* ---------- Per-letter editing and shareable links ---------- */
+const num=(v,min,max,def)=>{v=+v;return Number.isFinite(v)?Math.min(max,Math.max(min,v)):def};
+let overrides={}, editing=false, sel=null, lastItems=[], lastW=1, lastH=1, lastNorm=normText(DEFAULTS.txt), drag=null;
+const DEF_OV={dx:0,dy:0,rot:0,sc:1};
+const ovOf=ci=>overrides[ci]||DEF_OV;
+/* overrides are keyed by character position in the normalised text; offsets are fractions of the letter size */
+function cleanOv(o){
+  const out={};
+  if(!o||typeof o!=="object")return out;
+  for(const k of Object.keys(o)){
+    if(!/^\d{1,5}$/.test(k))continue;
+    const v=o[k]; if(!v||typeof v!=="object")continue;
+    const q={dx:num(v.dx??v[0],-3,3,0),dy:num(v.dy??v[1],-3,3,0),rot:num(v.rot??v[2],-180,180,0),sc:num(v.sc??v[3],.5,2,1)};
+    if(q.dx||q.dy||q.rot||q.sc!==1)out[k]=q;
+  }
+  return out;
+}
+function setOv(ci,patch){
+  const o={...ovOf(ci),...patch};
+  o.dx=num(o.dx,-3,3,0); o.dy=num(o.dy,-3,3,0); o.rot=num(o.rot,-180,180,0); o.sc=num(o.sc,.5,2,1);
+  if(!o.dx&&!o.dy&&!o.rot&&o.sc===1)delete overrides[ci];
+  else overrides[ci]={dx:+o.dx.toFixed(4),dy:+o.dy.toFixed(4),rot:Math.round(o.rot),sc:+o.sc.toFixed(3)};
+}
+/* When the text changes, keep each edit attached to its letter: unchanged start and end keep (and shift) their edits. */
+function diffMap(a,b){
+  const A=Array.from(a), B=Array.from(b);
+  let p=0; while(p<A.length&&p<B.length&&A[p]===B[p])p++;
+  let q=0; while(q<A.length-p&&q<B.length-p&&A[A.length-1-q]===B[B.length-1-q])q++;
+  const d=B.length-A.length;
+  return i=>i<p?i:(i>=A.length-q?i+d:-1);
+}
+function onTextChange(){
+  const nn=normText(el.txt.value);
+  if(nn===lastNorm)return;
+  const map=diffMap(lastNorm,nn), out={};
+  for(const k of Object.keys(overrides)){const n=map(+k);if(n>=0)out[n]=overrides[k]}
+  overrides=out;
+  if(sel!=null){const n=map(sel);sel=n<0?null:n}
+  lastNorm=nn;
+  if(editing)syncDock();
+}
+function drawSelection(g,it,scale){
+  g.save(); g.setTransform(1,0,0,1,0,0);
+  g.translate(it.cx*scale,it.cy*scale); g.rotate(it.a);
+  const pad=6, w=it.w*scale+pad*2, h=it.h*scale+pad*2, lw=Math.max(2,g.canvas.width/360);
+  g.lineJoin="round"; g.strokeStyle="#fff"; g.lineWidth=lw*2.4; g.strokeRect(-w/2,-h/2,w,h);
+  g.strokeStyle="#1c2230"; g.lineWidth=lw; g.setLineDash([lw*3,lw*2]); g.strokeRect(-w/2,-h/2,w,h);
+  g.restore();
+}
+function toLogical(e){
+  const r=canvas.getBoundingClientRect();
+  return{x:(e.clientX-r.left)/r.width*lastW,y:(e.clientY-r.top)/r.height*lastH};
+}
+function hitTest(x,y){
+  const pad=read().size*.04;
+  for(let i=lastItems.length-1;i>=0;i--){
+    const it=lastItems[i], c=Math.cos(it.a), s=Math.sin(it.a), dx=x-it.cx, dy=y-it.cy;
+    const lx=dx*c+dy*s, ly=-dx*s+dy*c;
+    if(Math.abs(lx)<=it.w/2+pad&&Math.abs(ly)<=it.h/2+pad)return it;
+  }
+  return null;
+}
+function syncDock(){
+  document.body.classList.toggle("editing",editing);
+  $("editToggle").setAttribute("aria-pressed",String(editing));
+  $("dock").hidden=!editing;
+  if(!editing)return;
+  const it=sel==null?null:lastItems.find(i=>i.ci===sel);
+  $("dockFields").hidden=!it;
+  $("dockHint").hidden=!!it;
+  $("dockHint").textContent=T("pickLetter");
+  $("dockTitle").textContent=it?T("letterN",it.ch):T("editLetters");
+  $("ovReset").disabled=!it||!overrides[sel];
+  $("ovResetAll").disabled=!Object.keys(overrides).length;
+  if(it){
+    const o=ovOf(sel);
+    $("ovRot").value=o.rot; $("ovSc").value=Math.round(o.sc*100);
+    $("ovRotOut").value=o.rot+"°"; $("ovScOut").value=Math.round(o.sc*100)+"%";
+    for(const r of [$("ovRot"),$("ovSc")])r.style.setProperty("--p",((r.value-r.min)/(r.max-r.min)*100)+"%");
+  }
+}
+function setEditing(on){
+  editing=on; if(!on){sel=null;drag=null}
+  syncDock(); schedule();
+}
+function selectOffset(d){
+  const n=lastItems.length; if(!n)return;
+  const i=lastItems.findIndex(x=>x.ci===sel);
+  sel=lastItems[i<0?(d>0?0:n-1):(i+d+n)%n].ci;
+  syncDock(); schedule();
+}
+function touched(){syncDock();schedule();scheduleSave()}
+
+/* Shareable link: settings are packed into the address after the # sign. */
+const b64u=t=>{const b=new TextEncoder().encode(t);let bin="";for(const x of b)bin+=String.fromCharCode(x);return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const unb64u=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)));
+function encodeState(){
+  const s=read(), o={t:s.txt,z:s.size,sp:s.space,lh:s.lh,r:s.rot,ra:s.rand,bg:s.bg,q:s.quality,ar:s.ratio,tr:s.transparent?1:0,c:s.center?1:0,sd:seed0};
+  if(s.bgImg&&s.bgImg!=="user"){o.bi=s.bgImg;o.if=s.imgFit;o.iz=s.imgZoom;o.ix=s.imgX;o.iy=s.imgY;o.id=s.imgDim}
+  const ov={}; for(const k of Object.keys(overrides)){const v=overrides[k];ov[k]=[v.dx,v.dy,v.rot,v.sc]}
+  if(Object.keys(ov).length)o.ov=ov;
+  return b64u(JSON.stringify(o));
+}
+function decodeState(code){
+  try{
+    const o=JSON.parse(unb64u(code));
+    if(!o||typeof o!=="object"||typeof o.t!=="string")return null;
+    const s={...DEFAULTS};
+    s.txt=o.t.slice(0,2000);
+    s.size=num(o.z,40,500,DEFAULTS.size); s.space=num(o.sp,-30,70,DEFAULTS.space); s.lh=num(o.lh,80,200,DEFAULTS.lh);
+    s.rot=num(o.r,0,20,DEFAULTS.rot); s.rand=num(o.ra,0,20,DEFAULTS.rand);
+    s.bg=/^#[0-9a-f]{6}$/i.test(o.bg||"")?o.bg.toLowerCase():DEFAULTS.bg;
+    s.quality=[1600,2400,3840].includes(+o.q)?String(+o.q):DEFAULTS.quality;
+    s.ratio=RATIOS[o.ar]?o.ar:DEFAULTS.ratio;
+    s.transparent=!!o.tr; s.center=o.c===undefined?true:!!o.c;
+    if(typeof o.bi==="string"&&/^(tpl|ext):[\w-]+$/.test(o.bi)){
+      s.bgImg=o.bi; s.imgFit=o.if==="contain"?"contain":"cover";
+      s.imgZoom=num(o.iz,100,300,100); s.imgX=num(o.ix,0,100,50); s.imgY=num(o.iy,0,100,50); s.imgDim=num(o.id,0,80,0);
+    }
+    return{s,ov:cleanOv(o.ov),seed:Number.isFinite(+o.sd)?(+o.sd)>>>0:1};
+  }catch{return null}
+}
+function applyLinkFromHash(){
+  if(!location.hash.startsWith("#s="))return "";
+  const st=decodeState(location.hash.slice(3));
+  try{history.replaceState(null,"",location.pathname+location.search)}catch{}
+  if(!st)return "bad";
+  write(st.s); overrides=st.ov; seed0=st.seed; sel=null;
+  scheduleSave();
+  return "ok";
+}
+async function copyLink(){
+  const url=location.href.split("#")[0]+"#s="+encodeState();
+  try{await navigator.clipboard.writeText(url);toast(T("linkCopied"))}
+  catch{
+    if(navigator.share){try{await navigator.share({url})}catch{}}
+    else window.prompt(T("copyLink"),url);
+  }
+}
+
+/* ---------- Animated GIF ---------- */
+let animTimer=0;
+/* Animation styles: each frame is described by a small spec; animItems() turns the finished layout into that frame. */
+function animItems(items,s,f){
+  const size=s.size;
+  const out=[];
+  items.forEach((it,k)=>{
+    if(f.style==="pop"){
+      const u=Math.min(1,Math.max(0,(f.t-k*f.stagger)/f.dur));
+      if(u<=0)return;
+      const e=1+2.70158*Math.pow(u-1,3)+1.70158*Math.pow(u-1,2);
+      out.push({...it,w:it.w*e,h:it.h*e,a:it.a+(1-u)*(k%2?.5:-.5),al:Math.min(1,u*3)});
+    }else if(f.style==="wave"){
+      const ph=f.phase-k*.55, sn=Math.sin(ph), up=Math.max(0,sn);
+      out.push({...it,cy:it.cy-up*size*.14,a:it.a+sn*.07,w:it.w*(1+.05*up),h:it.h*(1+.05*up)});
+    }else{
+      const r=rng32(f.pose*7919+k*104729+(seed0>>>0));
+      out.push({...it,cx:it.cx+(r()*2-1)*size*.012,cy:it.cy+(r()*2-1)*size*.012,a:it.a+(r()*2-1)*.045});
+    }
+  });
+  return out;
+}
+function buildFrames(n,style,speed){
+  const fps={slow:8,normal:12,fast:18}[speed]||12, d=Math.max(2,Math.round(100/fps));
+  if(style==="wave")return Array.from({length:16},(_,i)=>({spec:{style,phase:i/16*Math.PI*2},delay:d}));
+  if(style==="wiggle"){const dd=Math.max(4,Math.round(100/(fps*.55)));return Array.from({length:8},(_,i)=>({spec:{style,pose:i},delay:dd}))}
+  const dur=4, stagger=n>1?Math.min(2,26/(n-1)):0, count=Math.ceil((n-1)*stagger+dur)+1, fr=[];
+  for(let i=0;i<count;i++)fr.push({spec:{style:"pop",t:i,stagger,dur},delay:d});
+  fr.push({spec:{style:"pop",t:1e9,stagger,dur},delay:140});   // the finished word is held in one long frame
+  return fr;
+}
+function updatePreviewBtn(){
+  const b=$("gifPreview");
+  b.textContent=T(animTimer?"gifStop":"gifPreview");
+  b.setAttribute("aria-pressed",String(!!animTimer));
+}
+function stopPreview(){
+  if(!animTimer)return;
+  clearTimeout(animTimer); animTimer=0; updatePreviewBtn();
+}
+function startPreview(){
+  const s=read(), [W,H]=dims(s), items=layout(s,W,H,seed0);
+  if(!items.length){toast(T("gifNone"),3000);return}
+  if(editing)setEditing(false);
+  const P=canvas.width, Ph=canvas.height, frames=buildFrames(items.length,s.gifStyle,s.gifSpeed);
+  const layer=s.transparent?null:bgLayer(s,W,H,P,Ph), bgFn=layer?g=>g.drawImage(layer,0,0):null;
+  let i=0;
+  const tick=()=>{
+    const f=frames[i%frames.length]; i++;
+    paint(ctx,animItems(items,s,f.spec),P/W,bgFn);
+    animTimer=setTimeout(tick,f.delay*10);
+  };
+  animTimer=setTimeout(tick,0); updatePreviewBtn();
+}
+
+/* Palette: popularity median cut over an 18-bit histogram (6 bits per channel), shared by every frame
+   so colours do not flicker and smooth gradients keep enough shades. */
+const HBITS=262144;
+function buildPalette(cnt,sr,sg,sb,maxColors){
+  const ids=[]; for(let i=0;i<HBITS;i++)if(cnt[i])ids.push(i);
+  if(!ids.length)return[[0,0,0]];
+  const sum=b=>{let t=0;for(const i of b)t+=cnt[i];return t};
+  const boxes=[{b:ids,t:sum(ids)}];
+  while(boxes.length<maxColors){
+    let bi=-1,best=-1;
+    for(let k=0;k<boxes.length;k++)if(boxes[k].b.length>1&&boxes[k].t>best){best=boxes[k].t;bi=k}
+    if(bi<0)break;
+    const b=boxes[bi].b;
+    let r0=63,r1=0,g0=63,g1=0,b0=63,b1=0;
+    for(const i of b){const r=i>>12,g=(i>>6)&63,l=i&63;if(r<r0)r0=r;if(r>r1)r1=r;if(g<g0)g0=g;if(g>g1)g1=g;if(l<b0)b0=l;if(l>b1)b1=l}
+    const rr=r1-r0, gr=g1-g0, br=b1-b0;
+    const key=rr>=gr&&rr>=br?(i=>i>>12):gr>=br?(i=>(i>>6)&63):(i=>i&63);
+    b.sort((x,y)=>key(x)-key(y));
+    let acc=0,cut=1;
+    for(let j=0;j<b.length-1;j++){acc+=cnt[b[j]];cut=j+1;if(acc>=best/2)break}
+    const lo=b.slice(0,cut), hi=b.slice(cut), tl=sum(lo);
+    boxes.splice(bi,1,{b:lo,t:tl},{b:hi,t:best-tl});
+  }
+  return boxes.map(({b})=>{let c=0,r=0,g=0,l=0;for(const i of b){c+=cnt[i];r+=sr[i];g+=sg[i];l+=sb[i]}return[Math.round(r/c),Math.round(g/c),Math.round(l/c)]});
+}
+const GIF_TAB=new Int32Array(1<<20), GIF_GEN=new Uint32Array(1<<20);
+let gifGen=0;
+function lzwEncode(px){
+  const clear=256, eoi=257;
+  let next=258, size=9, gen=++gifGen, cur=0, shift=0;
+  const bytes=[];
+  const emit=c=>{cur|=c<<shift;shift+=size;while(shift>=8){bytes.push(cur&255);cur>>>=8;shift-=8}};
+  emit(clear);
+  let ib=px[0];
+  for(let i=1;i<px.length;i++){
+    const k=px[i], key=(ib<<8)|k;
+    if(GIF_GEN[key]===gen){ib=GIF_TAB[key];continue}
+    emit(ib);
+    if(next===4096){emit(clear);next=258;size=9;gen=++gifGen}
+    else{if(next>=(1<<size))size++;GIF_TAB[key]=next++;GIF_GEN[key]=gen}
+    ib=k;
+  }
+  emit(ib); emit(eoi);
+  if(shift>0)bytes.push(cur&255);
+  return bytes;
+}
+function gifBlocks(bytes){
+  const out=[8];
+  for(let i=0;i<bytes.length;i+=255){const n=Math.min(255,bytes.length-i);out.push(n);for(let j=0;j<n;j++)out.push(bytes[i+j])}
+  out.push(0);
+  return new Uint8Array(out);
+}
+const le16=n=>[n&255,(n>>8)&255];
+async function makeGif(){
+  const s=read(), [W,H]=dims(s), items=layout(s,W,H,seed0);
+  if(!items.length)return T("gifNone");
+  stopPreview();
+  const L=+s.gifSize||540, k=L/Math.max(W,H), gw=Math.max(16,Math.round(W*k)), gh=Math.max(16,Math.round(H*k));
+  const frames=buildFrames(items.length,s.gifStyle,s.gifSpeed), trans=s.transparent;
+  const cv=document.createElement("canvas"); cv.width=gw; cv.height=gh;
+  const g=cv.getContext("2d",{willReadFrequently:true});
+  let bgCv=null;
+  if(!trans){bgCv=document.createElement("canvas");bgCv.width=gw;bgCv.height=gh;drawBgInto(bgCv.getContext("2d"),s,W,H,k)}
+  const bgFn=bgCv?gg=>gg.drawImage(bgCv,0,0):null;
+  const grab=f=>{paint(g,animItems(items,s,f.spec),k,bgFn);return g.getImageData(0,0,gw,gh).data};
+  // pass 1: colour histogram
+  const cnt=new Float64Array(HBITS), sr=new Float64Array(HBITS), sg=new Float64Array(HBITS), sb=new Float64Array(HBITS);
+  for(let f=0;f<frames.length;f++){
+    toast(T("gifProg",f+1,frames.length*2),0);
+    const d=grab(frames[f]);
+    for(let i=0;i<d.length;i+=12){
+      if(trans&&d[i+3]<128)continue;
+      const r=d[i],gg=d[i+1],b=d[i+2], bin=((r>>2)<<12)|((gg>>2)<<6)|(b>>2);
+      cnt[bin]++; sr[bin]+=r; sg[bin]+=gg; sb[bin]+=b;
+    }
+    if(f%3===0)await frame();
+  }
+  const pal=buildPalette(cnt,sr,sg,sb,trans?255:256), off=trans?1:0;
+  const lut=new Int16Array(HBITS).fill(-1);   // filled lazily: only colours that actually appear are matched
+  const nearest=(r,gg,b)=>{
+    let bi=0,bd=1e9;
+    for(let p=0;p<pal.length;p++){const dr=r-pal[p][0],dg=gg-pal[p][1],db=b-pal[p][2],dd=dr*dr*2+dg*dg*4+db*db*3;if(dd<bd){bd=dd;bi=p}}
+    return bi+off;
+  };
+  const gct=new Uint8Array(768);
+  pal.forEach((c,i)=>{gct[(i+off)*3]=c[0];gct[(i+off)*3+1]=c[1];gct[(i+off)*3+2]=c[2]});
+  const parts=[new Uint8Array([71,73,70,56,57,97,...le16(gw),...le16(gh),0xF7,0,0]),gct,
+    new Uint8Array([0x21,0xFF,0x0B,...Array.from("NETSCAPE2.0",c=>c.charCodeAt(0)),3,1,0,0,0])];
+  // pass 2: map to the palette and encode each frame
+  const px=new Uint8Array(gw*gh);
+  for(let f=0;f<frames.length;f++){
+    toast(T("gifProg",frames.length+f+1,frames.length*2),0);
+    const d=grab(frames[f]);
+    for(let i=0,p=0;i<d.length;i+=4,p++){
+      if(trans&&d[i+3]<128){px[p]=0;continue}
+      const key=((d[i]>>2)<<12)|((d[i+1]>>2)<<6)|(d[i+2]>>2);
+      let v=lut[key];
+      if(v<0){v=nearest((d[i]&252)+2,(d[i+1]&252)+2,(d[i+2]&252)+2);lut[key]=v}
+      px[p]=v;
+    }
+    parts.push(new Uint8Array([0x21,0xF9,4,trans?(2<<2)|1:(1<<2),...le16(frames[f].delay),0,0]));
+    parts.push(new Uint8Array([0x2C,0,0,0,0,...le16(gw),...le16(gh),0]));
+    parts.push(gifBlocks(lzwEncode(px)));
+    if(f%2===0)await frame();
+  }
+  parts.push(new Uint8Array([0x3B]));
+  const blob=new Blob(parts,{type:"image/gif"});
+  download(blob,"ayo-senyumlah.gif");
+  return T("doneGif",blob.size>1048576?(blob.size/1048576).toFixed(1)+" MB":Math.round(blob.size/1024)+" KB");
+}
+
 /* ---------- Glyph picker (built on first open) ---------- */
 function buildChips(){
   const box=$("chipsBox");
@@ -1081,13 +1507,14 @@ function applyLang(){
   for(const n of document.querySelectorAll("[data-i18n-aria]"))n.setAttribute("aria-label",T(n.dataset.i18nAria));
   for(const n of document.querySelectorAll("[data-i18n-ph]"))n.placeholder=T(n.dataset.i18nPh);
   for(const b of document.querySelectorAll(".lang button"))b.setAttribute("aria-pressed",String(b.dataset.lang===lang));
-  labelChips(); labelTiles();
+  labelChips(); labelTiles(); syncDock(); updatePreviewBtn();
   render();
 }
 
 /* ---------- Events ---------- */
 $("controls").addEventListener("input",e=>{
   if(e.target.id==="bg")syncSwatches();
+  if(e.target.id==="txt")onTextChange();
   if(e.target.id==="ratio"){
     const s=read(), [W,H]=dims(s);
     if(overflows(s,W,H)) el.size.value=fitSize(s,W,H);
@@ -1126,7 +1553,7 @@ $("regen").onclick=()=>{
   layoutHero(); heroPlay();
 };
 $("reset").onclick=()=>{
-  write(DEFAULTS); seed0=1; clearUser(); fixStickerFormat(); syncSwatches(); syncBg(); schedule();
+  write(DEFAULTS); seed0=1; clearUser(); overrides={}; sel=null; lastNorm=normText(DEFAULTS.txt); fixStickerFormat(); syncSwatches(); syncBg(); syncDock(); schedule();
   try{localStorage.removeItem(STORE)}catch{}
   layoutHero(); heroPlay(); toast(T("resetDone"));
 };
@@ -1136,6 +1563,46 @@ $("svg").onclick=()=>task("busySvg",async()=>{
   const s=read(), [W,H]=dims(s);
   download(new Blob([buildSVG(s,layout(s,W,H,seed0),W,H)],{type:"image/svg+xml;charset=utf-8"}),"ayo-senyumlah-specimen.svg");
 },"doneSvg");
+$("gifMake").onclick=()=>task("busyGif",makeGif,"doneGif");
+$("gifPreview").onclick=()=>{if(animTimer){stopPreview();schedule()}else startPreview()};
+$("copyLink").onclick=copyLink;
+$("editToggle").onclick=()=>setEditing(!editing);
+$("editDone").onclick=()=>setEditing(false);
+$("ovPrev").onclick=()=>selectOffset(-1);
+$("ovNext").onclick=()=>selectOffset(1);
+$("ovReset").onclick=()=>{if(sel!=null){delete overrides[sel];touched()}};
+$("ovResetAll").onclick=()=>{overrides={};touched()};
+$("ovRot").addEventListener("input",e=>{if(sel==null)return;setOv(sel,{rot:+e.target.value});touched()});
+$("ovSc").addEventListener("input",e=>{if(sel==null)return;setOv(sel,{sc:+e.target.value/100});touched()});
+canvas.addEventListener("pointerdown",e=>{
+  if(!editing)return;
+  const p=toLogical(e), hit=hitTest(p.x,p.y);
+  if(!hit){sel=null;syncDock();schedule();return}
+  e.preventDefault();
+  sel=hit.ci;
+  const o=ovOf(sel);
+  drag={id:e.pointerId,x:p.x,y:p.y,dx:o.dx,dy:o.dy,size:read().size};
+  try{canvas.setPointerCapture(e.pointerId)}catch{}
+  syncDock(); schedule();
+});
+canvas.addEventListener("pointermove",e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const p=toLogical(e);
+  setOv(sel,{dx:drag.dx+(p.x-drag.x)/drag.size,dy:drag.dy+(p.y-drag.y)/drag.size});
+  schedule();
+});
+for(const ev of["pointerup","pointercancel"])canvas.addEventListener(ev,e=>{
+  if(drag&&e.pointerId===drag.id){drag=null;syncDock();scheduleSave()}
+});
+document.addEventListener("keydown",e=>{
+  if(!editing)return;
+  if(e.key==="Escape"){setEditing(false);return}
+  if(sel==null||e.target.closest("input,textarea,select"))return;
+  const step=(e.shiftKey?.1:.02), o=ovOf(sel);
+  const m={ArrowLeft:["dx",-step],ArrowRight:["dx",step],ArrowUp:["dy",-step],ArrowDown:["dy",step]}[e.key];
+  if(!m)return;
+  e.preventDefault(); setOv(sel,{[m[0]]:o[m[0]]+m[1]}); touched();
+});
 $("stDl").onclick=()=>task("busySt",makeStickers,"doneSt");
 if(canShareFiles){$("share").hidden=false;$("share").onclick=()=>task("busyShare",shareImage,null)}
 if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
@@ -1180,7 +1647,8 @@ if("ResizeObserver" in window){
 }
 
 /* ---------- Start ---------- */
-buildTiles(); loadSaved(); fixStickerFormat(); syncSwatches(); syncBg(); applyLang();
+buildTiles(); loadSaved(); const linked=applyLinkFromHash(); fixStickerFormat(); lastNorm=normText(el.txt.value); syncSwatches(); syncBg(); applyLang();
+if(linked==="bad")toast(T("linkBad"),3500);
 ready.then(()=>{
   composeAccents();
   $("chipsBox").replaceChildren(); if($("glyphs").open)buildChips();
