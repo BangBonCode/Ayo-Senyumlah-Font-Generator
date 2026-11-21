@@ -1,1 +1,33 @@
-
+{
+  "items": [
+    {"id": "1", "title": "RIVER", "file": "1.jpg"},
+    {"id": "2", "title": "Apakah Kau Melihat Mentari Senja?", "file": "2.jpg"},
+    {"id": "3", "title": "Fortune Cookie yang Mencinta", "file": "3.jpg"},
+    {"id": "4", "title": "Musim Panas Sounds Good!", "file": "4.jpg"},
+    {"id": "5", "title": "Flying Get", "file": "5.jpg"},
+    {"id": "6", "title": "Gingham Check", "file": "6.jpg"},
+    {"id": "7", "title": "Papan Penanda Isi Hati", "file": "7.jpg"},
+    {"id": "8", "title": "Angin Sedang Berhembus", "file": "8.jpg"},
+    {"id": "9", "title": "Pareo adalah Emerald", "file": "9.jpg"},
+    {"id": "10", "title": "Refrain Penuh Harapan", "file": "10.jpg"},
+    {"id": "11", "title": "Halloween Night", "file": "11.jpg"},
+    {"id": "12", "title": "Beginner", "file": "12.jpg"},
+    {"id": "13", "title": "Hanya Lihat ke Depan", "file": "13.jpg"},
+    {"id": "14", "title": "LOVE TRIP", "file": "14.jpg"},
+    {"id": "15", "title": "Luar Biasa", "file": "15.jpg"},
+    {"id": "16", "title": "So Long!", "file": "16.jpg"},
+    {"id": "17", "title": "Indahnya Senyum Manismu dst.", "file": "17.jpg"},
+    {"id": "18", "title": "Dirimu Melody", "file": "18.jpg"},
+    {"id": "19a", "title": "Everyday, Kachuusha", "file": "19a.jpg"},
+    {"id": "19b", "title": "UZA", "file": "19b.jpg"},
+    {"id": "19", "title": "High Tension", "file": "19.jpg"},
+    {"id": "20", "title": "Rapsodi", "file": "20.jpg"},
+    {"id": "21", "title": "Cara Ceroboh untuk Mencinta", "file": "21.jpg"},
+    {"id": "22", "title": "Flying High", "file": "22.jpg"},
+    {"id": "23", "title": "Sayonara Crawl", "file": "23.jpg"},
+    {"id": "24", "title": "Magic Hour", "file": "24.jpg"},
+    {"id": "25", "title": "#KuSangatSuka", "file": "25.jpg"},
+    {"id": "26", "title": "Andai 'Ku Bukan Idola", "file": "26.jpg"},
+    {"id": "27", "title": "Ayo Senyumlah", "file": "27.jpg"}
+  ]
+}
