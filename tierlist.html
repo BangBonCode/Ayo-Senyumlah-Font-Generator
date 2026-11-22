@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tier list — Ayo Senyumlah Creative Studio</title>
+<title>Tier list — Ayo Senyumlah</title>
 <meta name="description" content="Susun peringkat single, setlist, atau oshi dengan huruf potongan kertas, lalu bagikan ke sosial media.">
 <meta name="theme-color" content="#113a30">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffd500'/%3E%3Ccircle cx='22' cy='25' r='4' fill='%231c2230'/%3E%3Ccircle cx='42' cy='25' r='4' fill='%231c2230'/%3E%3Cpath d='M16 38q16 18 32 0' fill='none' stroke='%231c2230' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -27,19 +27,19 @@ html[data-theme="ransom"] body{
 }
 :focus-visible{outline:3px solid var(--hi);outline-offset:2px}
 .poster :focus-visible,dialog :focus-visible,.bar :focus-visible{outline-color:var(--accent)}
-.page{max-width:960px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(116px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.page{max-width:940px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(116px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .back{color:#fff;font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .seg{display:inline-flex;border:2px solid rgba(255,255,255,.6);border-radius:99px;padding:2px;gap:2px}
-.seg button{font:inherit;font-weight:800;font-size:13px;min-height:34px;min-width:58px;padding:0 10px;border:0;border-radius:99px;background:transparent;color:#fff;cursor:pointer}
+.seg button{font:inherit;font-weight:800;font-size:13px;min-height:34px;min-width:62px;padding:0 10px;border:0;border-radius:99px;background:transparent;color:#fff;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--hi);color:var(--ink)}
 
-/* ===== Quick Studio Toolbar ===== */
+/* ===== Studio Toolbar ===== */
 .studiobar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 6px 12px 2px}
 .hist-group,.io-group{display:flex;gap:6px;flex-wrap:wrap}
 .mini-btn{
-  font:inherit;font-weight:800;font-size:12.5px;min-height:36px;padding:0 11px;border-radius:11px;
+  font:inherit;font-weight:800;font-size:12.5px;min-height:36px;padding:0 12px;border-radius:11px;
   border:2.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink);
   transition:transform .1s,box-shadow .1s;
 }
@@ -48,7 +48,11 @@ html[data-theme="ransom"] body{
 .mini-btn.hi{background:var(--hi)}
 
 /* ===== Poster ===== */
-.poster{background:var(--poster);color:var(--ink);border-radius:22px;padding:16px 14px 18px;box-shadow:0 14px 30px -14px rgba(0,0,0,.65);transition:background-color .35s}
+.poster{
+  position:relative;background-color:var(--poster);color:var(--ink);border-radius:22px;padding:16px 14px 18px;
+  box-shadow:0 14px 30px -14px rgba(0,0,0,.65);transition:background-color .35s;overflow:hidden;
+}
+.plate-wrap{text-align:center}
 .plate{
   position:relative;margin:2px 6px 16px 2px;padding:14px 38px;background-color:#fff;border:4px solid var(--ink);border-radius:26px;box-shadow:6px 6px 0 var(--ink);
 }
@@ -58,10 +62,9 @@ html[data-theme="ransom"] body{
 }
 .plate canvas{display:block;width:100%;height:auto;max-height:110px;object-fit:contain}
 .subpill{
-  display:inline-block;margin:-6px auto 14px;padding:3px 14px;border-radius:99px;border:2.5px solid var(--ink);
-  background:var(--hi);font-family:var(--heavy);font-size:12px;font-weight:900;letter-spacing:.03em;
+  display:inline-block;margin:-6px auto 14px;padding:4px 15px;border-radius:99px;border:3px solid var(--ink);
+  background:var(--hi);color:var(--ink);font-family:var(--heavy);font-size:12.5px;font-weight:900;letter-spacing:.03em;box-shadow:3px 3px 0 var(--ink);
 }
-.plate-wrap{text-align:center}
 .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 6px 14px 2px}
 .cat{
   display:flex;align-items:center;gap:8px;min-width:0;padding:6px 8px;cursor:pointer;font-family:var(--heavy);font-weight:900;font-size:14px;color:var(--ink);text-align:left;
@@ -80,7 +83,7 @@ html[data-theme="ransom"] .cat[aria-selected=true]{color:#fff}
 .tlabel .tplate{display:grid;place-items:center;width:100%;height:100%;min-height:58px;border-radius:9px}
 html:not([data-theme="ransom"]) .tlabel .tplate{background:#fff}
 .tlabel canvas{display:block;width:100%;height:100%;max-height:84px;object-fit:contain}
-.tcount{position:absolute;left:5px;top:5px;font-size:10px;font-weight:900;background:rgba(255,255,255,.9);color:var(--ink);border:1.5px solid var(--ink);border-radius:99px;padding:0 5px;line-height:1.4}
+.tcount{position:absolute;left:5px;top:5px;font-size:10px;font-weight:900;background:rgba(255,255,255,.92);color:var(--ink);border:1.5px solid var(--ink);border-radius:99px;padding:0 5px;line-height:1.4}
 .tedit{position:absolute;right:-7px;bottom:-7px;width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);background:#fff;color:var(--ink);font-size:13px;cursor:pointer;line-height:1;padding:0}
 .zone{display:flex;flex-wrap:wrap;gap:var(--tile-gap);align-content:flex-start;padding:4px;min-height:76px;border-radius:12px;transition:outline-color .15s}
 .zone.over{outline:3px dashed var(--ink);outline-offset:-2px;background:rgba(255,255,255,.45)}
@@ -102,7 +105,7 @@ html:not([data-theme="ransom"]) .tlabel .tplate{background:#fff}
 .pool-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .pool h2,.panel h2{margin:0;font-family:var(--heavy);font-size:15px;font-weight:900;letter-spacing:.02em}
 .pool-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.pool-search{min-height:34px!important;padding:4px 10px!important;font-size:13px!important;max-width:170px;border-width:2.5px!important}
+.pool-search{min-height:34px!important;padding:4px 10px!important;font-size:13px!important;max-width:168px;border-width:2.5px!important}
 .pool .zone{background:var(--cell)}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin:16px 8px 0 2px;align-items:center}
 .btn{
@@ -127,11 +130,11 @@ details.studio-sec[open] summary::after{transform:rotate(180deg)}
 .field label{font-weight:700;font-size:13.5px;display:flex;justify-content:space-between;align-items:center}
 .field output{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12.5px}
 input[type=text],select,input[type=file],textarea{width:100%;font:inherit;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:12px;padding:9px 12px;min-height:44px}
+input[type=text]:focus,select:focus,textarea:focus{outline:3px solid var(--hi);outline-offset:1px}
 textarea{min-height:92px;resize:vertical}
 input[type=range]{width:100%;accent-color:var(--ink)}
 input[type=color]{width:48px;height:38px;border:3px solid var(--ink);border-radius:10px;padding:2px;background:#fff;cursor:pointer}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .check{display:flex;gap:10px;align-items:center;font-weight:650;cursor:pointer;font-size:14px}
 .check input{width:22px;height:22px;accent-color:var(--ink);margin:0}
 
@@ -157,6 +160,8 @@ dialog h2{margin:0 0 10px;font-family:var(--heavy);font-weight:900;font-size:17p
 .sw button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
 .dactions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
 .tier-order-row{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.preset-card{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;width:100%}
+.preset-badges{font-size:11px;font-weight:800;opacity:.75;white-space:nowrap}
 .preview-box{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px;text-align:center;max-height:56vh;overflow:auto}
 .preview-box img{max-width:100%;height:auto;border-radius:8px;display:block;margin:0 auto}
 .note{margin:18px 0 0;font-size:13px;color:rgba(255,255,255,.88);max-width:68ch}
@@ -170,7 +175,7 @@ dialog h2{margin:0 0 10px;font-family:var(--heavy);font-weight:900;font-size:17p
   .cat{flex-direction:column;align-items:center;gap:3px;padding:7px 4px 6px;font-size:12.5px;text-align:center}
   .cat .num{width:28px;height:28px;font-size:15px}
   .cat .lab{overflow:visible;text-overflow:clip;max-width:100%}
-  .two,.three{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -200,9 +205,6 @@ dialog h2{margin:0 0 10px;font-family:var(--heavy);font-weight:900;font-size:17p
       <div class="io-group">
         <button type="button" class="mini-btn hi" id="btnPresets">★ <span data-i18n="presets">Preset</span></button>
         <button type="button" class="mini-btn" id="btnPreview">👁 <span data-i18n="previewBtn">Pratinjau PNG</span></button>
-        <button type="button" class="mini-btn" id="btnExportJson">↓ JSON</button>
-        <button type="button" class="mini-btn" id="btnImportJson">↑ JSON</button>
-        <input type="file" id="jsonFile" accept=".json,application/json" hidden>
       </div>
     </div>
 
@@ -238,24 +240,21 @@ dialog h2{margin:0 0 10px;font-family:var(--heavy);font-weight:900;font-size:17p
     </div>
 
     <section class="panel">
-      <h2 data-i18n="studioTitle">Creative Studio & Ekspor</h2>
+      <h2 data-i18n="studioTitle">Untuk dibagikan & Studio</h2>
       <div class="two">
         <div class="field"><label for="title" data-i18n="lblTitle">Judul poster</label><input type="text" id="title" maxlength="32" autocomplete="off" spellcheck="false"></div>
-        <div class="field"><label for="subtitle" data-i18n="lblSub">Subjudul / Lencana</label><input type="text" id="subtitle" maxlength="40" placeholder="mis. 26 Setlist Teater" autocomplete="off" spellcheck="false"></div>
+        <div class="field"><label for="subtitle" data-i18n="lblSub">Subjudul / Lencana</label><input type="text" id="subtitle" maxlength="40" placeholder="mis. Edisi 2026" autocomplete="off" spellcheck="false"></div>
       </div>
       <div class="two">
-        <div class="field"><label for="handle" data-i18n="lblHandle">Teks di pojok</label><input type="text" id="handle" maxlength="40" autocomplete="off" spellcheck="false"></div>
         <div class="field"><label for="fmt" data-i18n="lblFmt">Ukuran gambar</label>
           <select id="fmt">
-            <option value="story">Story 9:16 (1080×1920)</option>
-            <option value="post">Potret 4:5 (1080×1350)</option>
-            <option value="square">Persegi 1:1 (1080×1080)</option>
-            <option value="landscape">Lanskap 16:9 (1920×1080)</option>
-            <option value="tall">Daftar Panjang (Auto-Height)</option>
+            <option value="story">Story 1080×1920</option>
+            <option value="post">Potret 1080×1350</option>
+            <option value="square">Persegi 1080×1080</option>
+            <option value="landscape">Lanskap 1920×1080</option>
+            <option value="tall">Daftar Panjang (Auto)</option>
           </select>
         </div>
-      </div>
-      <div class="two">
         <div class="field"><label for="exportScale" data-i18n="lblScale">Kualitas resolusi</label>
           <select id="exportScale">
             <option value="1">1× Standar (1080px)</option>
@@ -263,20 +262,20 @@ dialog h2{margin:0 0 10px;font-family:var(--heavy);font-weight:900;font-size:17p
             <option value="2">2× Ultra HD (2160px)</option>
           </select>
         </div>
-        <div class="field"><label for="labelStyle" data-i18n="lblTileLabel">Gaya label item</label>
-          <select id="labelStyle">
-            <option value="bar">Bilahan bawah</option>
-            <option value="pill">Kapsul melayang</option>
-            <option value="none">Sembunyikan judul</option>
-          </select>
-        </div>
+      </div>
+      <div class="field"><label for="labelStyle" data-i18n="lblTileLabel">Gaya label item</label>
+        <select id="labelStyle">
+          <option value="bar">Tampilkan judul (Bilahan)</option>
+          <option value="pill">Tampilkan judul (Kapsul)</option>
+          <option value="none">Sembunyikan judul</option>
+        </select>
       </div>
 
       <details class="studio-sec" open>
         <summary data-i18n="secBg">Latar Poster & Kanvas Ekspor</summary>
         <div class="sec-body">
           <div class="two">
-            <div class="field"><label for="bgPattern" data-i18n="lblPattern">Pola latar ekspor</label>
+            <div class="field"><label for="bgPattern" data-i18n="lblPattern">Pola latar</label>
               <select id="bgPattern">
                 <option value="theme">Bawaan Tema (Kertas / Pink)</option>
                 <option value="mat">Alas Potong Hijau (#113a30)</option>
@@ -309,7 +308,7 @@ dialog h2{margin:0 0 10px;font-family:var(--heavy);font-weight:900;font-size:17p
                   <option value="cover">Isi penuh (Cover)</option>
                   <option value="contain">Muat utuh (Contain)</option>
                 </select>
-                <button type="button" class="mini-btn" id="clearBgImg">✕</button>
+                <button type="button" class="mini-btn" id="clearBgImg" title="Hapus gambar latar">✕</button>
               </div>
             </div>
           </div>
@@ -353,7 +352,7 @@ dialog h2{margin:0 0 10px;font-family:var(--heavy);font-weight:900;font-size:17p
   <button type="button" class="btn btn-hi" id="share" data-i18n="share">Bagikan</button>
   <button type="button" class="btn btn-primary" id="png" data-i18n="dlPng">Unduh PNG</button>
   <button type="button" class="btn" id="copyImg" data-i18n="copyImg">Salin PNG</button>
-  <button type="button" class="btn" id="link" data-i18n="copyLink">Tautan</button>
+  <button type="button" class="btn" id="link" data-i18n="copyLink">Salin tautan</button>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -403,7 +402,11 @@ dialog h2{margin:0 0 10px;font-family:var(--heavy);font-weight:900;font-size:17p
     <h2 data-i18n="bulkTitle">Tambah banyak item sekaligus</h2>
     <div class="field">
       <label for="bulkText" data-i18n="bulkHint">Satu judul per baris (maks. 60 item)</label>
-      <textarea id="bulkText" placeholder="Heavy Rotation&#10;RIVER&#10;Fortune Cookie Yang Mencinta"></textarea>
+      <textarea id="bulkText" placeholder="Item 1&#10;Item 2&#10;Item 3"></textarea>
+    </div>
+    <div class="field" style="margin-top:10px">
+      <label for="bulkFiles" data-i18n="bulkImgs">Atau unggah banyak gambar sekaligus (opsional)</label>
+      <input type="file" id="bulkFiles" accept="image/*" multiple>
     </div>
     <div class="dactions">
       <button type="button" class="btn" id="bCancel" data-i18n="cancel">Batal</button>
@@ -414,9 +417,9 @@ dialog h2{margin:0 0 10px;font-family:var(--heavy);font-weight:900;font-size:17p
 
 <!-- Preset Manager Dialog -->
 <dialog id="dPresets">
-  <h2 data-i18n="presetMgr">Manajer Preset</h2>
+  <h2 data-i18n="presetMgr">Preset Susunan Tier</h2>
   <div class="field">
-    <label data-i18n="starterPresets">Preset Bawaan</label>
+    <label data-i18n="starterPresets">Template Tier Umum</label>
     <div style="display:grid;gap:8px;margin-top:4px" id="starterPresetList"></div>
   </div>
   <div class="field" style="margin-top:12px">
@@ -452,54 +455,50 @@ dialog h2{margin:0 0 10px;font-family:var(--heavy);font-weight:900;font-size:17p
 const $=id=>document.getElementById(id);
 const DATA=JSON.parse($("glyph-data").textContent);
 const STORE="ayo-senyumlah:tierlist:v3";
-const PRESET_STORE="ayo-senyumlah:tierlist:presets:v1";
+const STORE_V2="ayo-senyumlah:tierlist:v2";
+const PRESET_STORE="ayo-senyumlah:tierlist:presets:v2";
 const SAT={paper:["#e8626f","#e38d68","#e0b744","#93d04d","#53d3d8","#b88cf0"],ransom:["#ed0487","#f4479f","#f87cb9","#e2127d","#fb5aa9","#d6006f"]};
 const LIGHT={paper:["#ffbcc5","#ffd1bd","#fde6a3","#d6ebb4","#b6eaee","#dcc8fb"],ransom:["#ffd0e6","#ffe0ee","#ffe9f3","#ffc2de","#ffd9ea","#ffb3d6"]};
 const CATC={paper:[["#53d3d8","#b6eaee"],["#e360b0","#ffc2e0"],["#9b7be8","#dcc8fb"]],ransom:[["#ed0487","#ffd0e6"],["#f4479f","#ffe0ee"],["#d6006f","#ffc2de"]]};
 const FORMATS={story:[1080,1920],post:[1080,1350],square:[1080,1080],landscape:[1920,1080],tall:[1080,0]};
 
-const JKT48_26_SETLISTS=[
-  "Pajama Drive (Trainee Gen 1)",
-  "Renai Kinshi Jourei — Aturan Anti Cinta (Team J)",
-  "Boku no Taiyou — Matahari Milikku (Team KIII)",
-  "Dareka no Tame ni — Demi Seseorang (Team J)",
-  "Pajama Drive (Trainee Gen 3)",
-  "Seishun Girls — Gadis-Gadis Remaja (Team KIII)",
-  "Te wo Tsunaginagara — Sambil Menggandeng Erat Tanganku (Team T)",
-  "Theater no Megami — Dewi Theater (Team J)",
-  "Saishuu Bell ga Naru — Bel Terakhir Berbunyi (Team KIII)",
-  "Renai Kinshi Jourei — Aturan Anti Cinta (Team T)",
-  "Tadaima Renaichuu — Sekarang Sedang Jatuh Cinta (Team J)",
-  "Boku no Taiyou — Matahari Milikku (Team T)",
-  "Saka Agari — Back Hip Circle (Team KIII)",
-  "Dareka no Tame ni — Demi Seseorang (Team KIII)",
-  "Seishun Girls — Gadis-Gadis Remaja (Team T)",
-  "Idol no Yoake — Fajar Sang Idola (Team J)",
-  "Te wo Tsunaginagara — Sambil Menggandeng Erat Tanganku (Team J)",
-  "Seifuku no Me — Romansa Sang Gadis (Team T)",
-  "Ramune no Nomikata — Cara Meminum Ramune (Team KIII)",
-  "Fly! Team T (Team T)",
-  "Renai Kinshi Jourei — Aturan Anti Cinta (New Era)",
-  "Seifuku no Me — Romansa Sang Gadis (New Era)",
-  "Banzai JKT48 (New Era)",
-  "Ramune no Nomikata — Cara Meminum Ramune (New Era)",
-  "Aitakatta — Ingin Bertemu (Trainee)",
-  "Pertaruhan Cinta (Original Setlist)"
-];
-
-const JKT48_SINGLES=[
-  "RIVER","Yuuhi wo Miteiruka?","Fortune Cookie Yang Mencinta","Manatsu no Sounds Good!","Flying Get",
-  "Gingham Check","Kokoro no Placard","Kaze wa Fuiteiru","Pareo wa Emerald","Kibouteki Refrain",
-  "Halloween Night","Beginner","Mae Shika Mukanee","LOVE TRIP","Saikou ka yo",
-  "So Long!","Kimi no Hohoemi wo Yume ni Miru","Dirimu Melody","Everyday, Kachuusha","UZA",
-  "High Tension","Rapsodi","Darashinai Aishikata","Flying High","Sayonara Crawl",
-  "Magic Hour","#KuSangatSuka","Andai 'Ku Bukan Idola","Ayo Senyumlah"
-];
-
 const CATS=[
   {id:"single",n:1,label:"SINGLE",folder:"items",title:"TIER LIST SINGLE",sample:["Ayo Senyumlah","Sambil Menggandeng","Erat","Tanganku","Lagu baru","Single 6","Single 7","Single 8"]},
-  {id:"setlist",n:2,label:"SETLIST",folder:"setlist",title:"TIER LIST SETLIST",sample:JKT48_26_SETLISTS.slice(0,8)},
+  {id:"setlist",n:2,label:"SETLIST",folder:"setlist",title:"TIER LIST SETLIST",sample:["Setlist 1","Setlist 2","Setlist 3","Setlist 4","Setlist 5","Setlist 6","Setlist 7","Setlist 8"]},
   {id:"oshi",n:3,label:"OSHI",folder:"oshi",title:"TIER LIST OSHI",sample:["Oshi 1","Oshi 2","Oshi 3","Oshi 4","Oshi 5","Oshi 6","Oshi 7","Oshi 8"]}
+];
+
+const GENERAL_PRESETS=[
+  {
+    id:"classic_sd",
+    name:{id:"Klasik Standar (S / A / B / C / D)",en:"Classic Standard (S / A / B / C / D)"},
+    tiers:[{n:"S",c:0},{n:"A",c:1},{n:"B",c:2},{n:"C",c:3},{n:"D",c:4}]
+  },
+  {
+    id:"extended_splus",
+    name:{id:"Lengkap Ekstrem (S+ / S / A / B / C / D / F)",en:"Extended Full (S+ / S / A / B / C / D / F)"},
+    tiers:[{n:"S+",c:5},{n:"S",c:0},{n:"A",c:1},{n:"B",c:2},{n:"C",c:3},{n:"D",c:4},{n:"F",c:0}]
+  },
+  {
+    id:"meta_comp",
+    name:{id:"Kompetitif / Meta (GOD / META / OP / MID / NERF)",en:"Competitive / Meta (GOD / META / OP / MID / NERF)"},
+    tiers:[{n:"GOD",c:5},{n:"META",c:0},{n:"OP",c:1},{n:"MID",c:2},{n:"NERF",c:4}]
+  },
+  {
+    id:"quick_4",
+    name:{id:"Ringkas Cepat (TOP / BAGUS / BIASA / SKIP)",en:"Quick Verdict (TOP / GOOD / OK / SKIP)"},
+    tiers:[{n:"TOP",c:0},{n:"BAGUS",c:3},{n:"BIASA",c:2},{n:"SKIP",c:4}]
+  },
+  {
+    id:"score_10",
+    name:{id:"Skala Nilai (10 / 9 / 8 / 7 / ≤6)",en:"Numeric Score (10 / 9 / 8 / 7 / ≤6)"},
+    tiers:[{n:"10",c:5},{n:"9",c:0},{n:"8",c:3},{n:"7",c:2},{n:"≤6",c:4}]
+  },
+  {
+    id:"pref_5",
+    name:{id:"Preferensi (FAVORIT / SUKA / NETRAL / KURANG / TIDAK)",en:"Preference (FAV / LIKE / NEUTRAL / MEH / NO)"},
+    tiers:[{n:"FAVORIT",c:0},{n:"SUKA",c:3},{n:"NETRAL",c:4},{n:"KURANG",c:2},{n:"TIDAK",c:5}]
+  }
 ];
 
 const I18N={
@@ -507,28 +506,29 @@ const I18N={
     back:"← Generator huruf",thPaper:"Kertas",thPink:"Pink",undo:"Urungkan",redo:"Ulangi",
     presets:"Preset",previewBtn:"Pratinjau PNG",unranked:"Belum diurutkan",clearBoard:"Kosongkan papan",
     addItem:"+ Item",bulkAdd:"+ Banyak item",addTier:"+ Tier",reset:"Atur ulang",
-    studioTitle:"Creative Studio & Ekspor",lblTitle:"Judul poster",lblSub:"Subjudul / Lencana",
-    lblHandle:"Teks di pojok",lblFmt:"Ukuran gambar",lblScale:"Kualitas resolusi",lblTileLabel:"Gaya label item",
-    secBg:"Latar Poster & Kanvas Ekspor",lblPattern:"Pola latar ekspor",lblBgColor:"Warna kustom",
+    studioTitle:"Untuk dibagikan & Studio",lblTitle:"Judul poster",lblSub:"Subjudul / Lencana",
+    lblFmt:"Ukuran gambar",lblScale:"Kualitas resolusi",lblTileLabel:"Gaya label item",
+    secBg:"Latar Poster & Kanvas Ekspor",lblPattern:"Pola latar",lblBgColor:"Warna kustom",
     lblBgImg:"Gambar latar (opsional)",lblBgFit:"Posisi gambar latar",lblBgDim:"Redupkan gambar latar",
     secTypo:"Tipografi, Kartu & Tata Letak",lblRadius:"Kelengkungan sudut item",lblJitter:"Acak kemiringan huruf",
     chkGlyph:"Huruf potongan kertas",chkScrews:"Baut dekorasi judul",chkCounts:"Jumlah item di tier",chkCompact:"Kartu item ringkas",
     footerNote:"Ketuk satu item lalu ketuk tier tujuannya, atau seret item ke tier. Gambar yang Anda unggah tetap di perangkat dan tidak ikut dalam tautan.",
-    cancel:"Batal",share:"Bagikan",dlPng:"Unduh PNG",copyImg:"Salin PNG",copyLink:"Tautan",
+    cancel:"Batal",share:"Bagikan",dlPng:"Unduh PNG",copyImg:"Salin PNG",copyLink:"Salin tautan",
     editTier:"Ubah tier",tierName:"Nama (singkat)",tierColor:"Warna",useCustomColor:"Pakai warna kustom",
     moveUp:"Naik",moveDown:"Turun",dupTier:"Duplikat",emptyTier:"Kosongkan",delTier:"Hapus tier",save:"Simpan",
     addItemTitle:"Tambah item",itemTitle:"Judul",itemImg:"Gambar (opsional)",add:"Tambah",
-    bulkTitle:"Tambah banyak item sekaligus",bulkHint:"Satu judul per baris (maks. 60 item)",addAll:"Tambahkan semua",
-    presetMgr:"Manajer Preset",starterPresets:"Preset Bawaan",saveCurrentPreset:"Simpan susunan saat ini sebagai preset",
-    savedPresets:"Preset Tersimpan",close:"Tutup",previewTitle:"Pratinjau Ekspor PNG"
+    bulkTitle:"Tambah banyak item sekaligus",bulkHint:"Satu judul per baris (maks. 60 item)",bulkImgs:"Atau unggah banyak gambar sekaligus (opsional)",addAll:"Tambahkan semua",
+    presetMgr:"Preset Susunan Tier",starterPresets:"Template Tier Umum",saveCurrentPreset:"Simpan susunan saat ini sebagai preset",
+    savedPresets:"Preset Tersimpan",close:"Tutup",previewTitle:"Pratinjau Ekspor PNG",
+    footerCta:"Buat versi kamu sendiri di https://ayo-senyumlah-font-generator-v2.vercel.app/tierlist.html"
   },
   en:{
     back:"← Letter generator",thPaper:"Paper",thPink:"Pink",undo:"Undo",redo:"Redo",
     presets:"Presets",previewBtn:"PNG Preview",unranked:"Unranked",clearBoard:"Clear board",
     addItem:"+ Item",bulkAdd:"+ Bulk add",addTier:"+ Tier",reset:"Reset",
-    studioTitle:"Creative Studio & Export",lblTitle:"Poster title",lblSub:"Subtitle / Badge",
-    lblHandle:"Corner handle",lblFmt:"Image dimensions",lblScale:"Output resolution",lblTileLabel:"Item label style",
-    secBg:"Poster & Export Background",lblPattern:"Export background pattern",lblBgColor:"Custom color",
+    studioTitle:"Share & Creative Studio",lblTitle:"Poster title",lblSub:"Subtitle / Badge",
+    lblFmt:"Image dimensions",lblScale:"Output resolution",lblTileLabel:"Item label style",
+    secBg:"Poster & Export Background",lblPattern:"Background pattern",lblBgColor:"Custom color",
     lblBgImg:"Background image (optional)",lblBgFit:"Image fit",lblBgDim:"Dim background image",
     secTypo:"Typography, Cards & Layout",lblRadius:"Item corner radius",lblJitter:"Letter rotation jitter",
     chkGlyph:"Paper-cut glyph lettering",chkScrews:"Title plate corner screws",chkCounts:"Tier item counts",chkCompact:"Compact item tiles",
@@ -537,9 +537,10 @@ const I18N={
     editTier:"Edit tier",tierName:"Short label",tierColor:"Color",useCustomColor:"Use custom color",
     moveUp:"Up",moveDown:"Down",dupTier:"Duplicate",emptyTier:"Empty",delTier:"Delete tier",save:"Save",
     addItemTitle:"Add item",itemTitle:"Title",itemImg:"Image (optional)",add:"Add",
-    bulkTitle:"Bulk add items",bulkHint:"One title per line (max 60 items)",addAll:"Add all",
-    presetMgr:"Preset Manager",starterPresets:"Starter Presets",saveCurrentPreset:"Save current setup as preset",
-    savedPresets:"Saved Presets",close:"Close",previewTitle:"PNG Export Preview"
+    bulkTitle:"Bulk add items",bulkHint:"One title per line (max 60 items)",bulkImgs:"Or upload multiple images at once (optional)",addAll:"Add all",
+    presetMgr:"Tier Layout Presets",starterPresets:"General Tier Templates",saveCurrentPreset:"Save current setup as preset",
+    savedPresets:"Saved Presets",close:"Close",previewTitle:"PNG Export Preview",
+    footerCta:"Make your own version at https://ayo-senyumlah-font-generator-v2.vercel.app/tierlist.html"
   }
 };
 
@@ -563,7 +564,7 @@ const tierLight=t=>t.hex?shadeHex(t.hex,.62):LIGHT[theme][t.c%6];
 
 /* ---------- State & History ---------- */
 let theme="paper", lang="id", catId="single", customN=0, selId=null, poolFilter="";
-let catalog={}, state=null, bgImageObj=null;
+let catalog={}, state=null, bgImageObj=null, bgImgUrl="";
 const cats={};
 let savedRaw={states:{}};
 const undoStack=[], redoStack=[];
@@ -577,7 +578,6 @@ function resetCatalog(rec){rec.catalog={};rec.sampleIds=rec.base.map(b=>{addCata
 const fresh=rec=>({
   title:CATS.find(c=>c.id===rec.id).title,
   subtitle:"",
-  handle:"#AyoSenyumlah",
   fmt:"story",
   exportScale:"1",
   labelStyle:"bar",
@@ -603,7 +603,6 @@ function sanitize(o,rec){
   if(!o||typeof o!=="object")return s;
   s.title=clampStr(o.title,32,s.title);
   s.subtitle=clampStr(o.subtitle,40,"");
-  s.handle=clampStr(o.handle,40,s.handle);
   s.fmt=FORMATS[o.fmt]?o.fmt:"story";
   s.exportScale=["1","1.5","2"].includes(String(o.exportScale))?String(o.exportScale):"1";
   s.labelStyle=["bar","pill","none"].includes(o.labelStyle)?o.labelStyle:(o.showTitles===false?"none":"bar");
@@ -636,7 +635,7 @@ function sanitize(o,rec){
 }
 
 const exportState=()=>({
-  title:state.title,subtitle:state.subtitle,handle:state.handle,fmt:state.fmt,
+  title:state.title,subtitle:state.subtitle,fmt:state.fmt,
   exportScale:state.exportScale,labelStyle:state.labelStyle,showTitles:state.labelStyle!=="none",
   bgPattern:state.bgPattern,bgColor:state.bgColor,bgFit:state.bgFit,bgDim:state.bgDim,
   tileRadius:state.tileRadius,jitter:state.jitter,useGlyphFont:state.useGlyphFont,
@@ -689,7 +688,7 @@ function save(){
   try{localStorage.setItem(STORE,JSON.stringify(savedRaw))}catch{}
 }
 
-/* ---------- Manifest Loader ---------- */
+/* ---------- Manifest Loader (items/, setlist/, oshi/) ---------- */
 async function loadManifest(folder){
   try{
     const r=await fetch(folder+"/manifest.json",{cache:"no-cache"}); if(!r.ok)return null;
@@ -699,7 +698,12 @@ async function loadManifest(folder){
       if(!t||!/^[\w-]{1,20}$/.test(t.id||"")||typeof t.title!=="string")continue;
       let c=null;
       if(typeof t.file==="string"&&/^[\w\- .]+\.(png|jpe?g|webp|avif|gif)$/i.test(t.file)){
-        c=await new Promise(res=>{const i=new Image();i.onload=()=>{const s=Math.min(i.naturalWidth,i.naturalHeight),k=document.createElement("canvas");k.width=k.height=256;k.getContext("2d").drawImage(i,(i.naturalWidth-s)/2,(i.naturalHeight-s)/2,s,s,0,0,256,256);res(k)};i.onerror=()=>res(null);i.src=folder+"/"+encodeURIComponent(t.file)});
+        c=await new Promise(res=>{
+          const i=new Image();
+          i.onload=()=>{const s=Math.min(i.naturalWidth,i.naturalHeight),k=document.createElement("canvas");k.width=k.height=256;k.getContext("2d").drawImage(i,(i.naturalWidth-s)/2,(i.naturalHeight-s)/2,s,s,0,0,256,256);res(k)};
+          i.onerror=()=>res(null);
+          i.src=folder+"/"+t.file;
+        });
       }
       out.push({id:"m_"+t.id,title:t.title.slice(0,60),c});
     }
@@ -725,7 +729,7 @@ async function switchCat(id){
   useCat(rec); save(); render();
 }
 
-/* ---------- Glyph Engine (Preserved) ---------- */
+/* ---------- Glyph Engine ---------- */
 const gl={paper:{},ransom:{}};
 function loadGlyphs(){
   return Promise.all(Object.entries(DATA).flatMap(([th,set])=>Object.entries(set).map(([ch,g])=>new Promise(res=>{
@@ -768,6 +772,59 @@ function drawText(ctx,text,rect,th,o={}){
   return size;
 }
 
+/* ---------- Live Poster Background Styling ---------- */
+function applyPosterLiveStyle(){
+  const app=$("app"), pat=state.bgPattern||"theme";
+  app.style.backgroundColor="";
+  app.style.backgroundImage="";
+  app.style.backgroundSize="";
+  app.style.backgroundPosition="";
+  app.style.backgroundRepeat="";
+
+  if(pat==="mat"){
+    app.style.backgroundColor="#113a30";
+    app.style.backgroundImage="linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px)";
+    app.style.backgroundSize="28px 28px";
+  }else if(pat==="grid"){
+    app.style.backgroundColor="#fffdf7";
+    app.style.backgroundImage="linear-gradient(rgba(23,105,184,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(23,105,184,.16) 1px,transparent 1px)";
+    app.style.backgroundSize="26px 26px";
+  }else if(pat==="dots"){
+    app.style.backgroundColor="#fffaf2";
+    app.style.backgroundImage="radial-gradient(rgba(0,0,0,.16) 2px,transparent 2px)";
+    app.style.backgroundSize="22px 22px";
+  }else if(pat==="kraft"){
+    app.style.backgroundColor="#d5b384";
+  }else if(pat==="stripes"){
+    app.style.backgroundColor=theme==="ransom"?"#ffd8eb":"#f3e6d0";
+    app.style.backgroundImage="repeating-linear-gradient(45deg,rgba(255,255,255,.42) 0 14px,transparent 14px 32px)";
+  }else if(pat==="confetti"){
+    app.style.backgroundColor="#fffef9";
+    app.style.backgroundImage="radial-gradient(#e8626f 3px,transparent 3px),radial-gradient(#53d3d8 3px,transparent 3px),radial-gradient(#ffd500 3px,transparent 3px)";
+    app.style.backgroundSize="48px 48px";
+    app.style.backgroundPosition="0 0,16px 24px,32px 10px";
+  }else if(pat==="sunburst"){
+    app.style.backgroundColor="#ffe785";
+    app.style.backgroundImage="repeating-conic-gradient(from 0deg,rgba(255,255,255,.35) 0deg 15deg,transparent 15deg 30deg)";
+  }else if(pat==="sunset"){
+    app.style.backgroundImage="linear-gradient(180deg,#ff9a76,#ff6f91 50%,#845ec2)";
+  }else if(pat==="sky"){
+    app.style.backgroundImage="linear-gradient(180deg,#6ec6ff,#e1f5fe)";
+  }else if(pat==="hearts"){
+    app.style.backgroundColor="#ff77bc";
+  }else if(pat==="solid"){
+    app.style.backgroundColor=state.bgColor||"#f3e6d0";
+  }
+
+  if(bgImgUrl){
+    const dim=state.bgDim/100;
+    app.style.backgroundImage=`linear-gradient(rgba(0,0,0,${dim}),rgba(0,0,0,${dim})),url("${bgImgUrl}")`;
+    app.style.backgroundSize=state.bgFit==="contain"?"contain":"cover";
+    app.style.backgroundPosition="center";
+    app.style.backgroundRepeat="no-repeat";
+  }
+}
+
 /* ---------- UI & Board Rendering ---------- */
 function applyLang(){
   document.documentElement.lang=lang;
@@ -800,6 +857,7 @@ function render(){
 
   for(const b of document.querySelectorAll(".seg button[data-theme]"))b.setAttribute("aria-pressed",String(b.dataset.theme===theme));
   applyLang();
+  applyPosterLiveStyle();
 
   // Categories
   const menu=$("cats"); menu.replaceChildren();
@@ -818,8 +876,8 @@ function render(){
   note.hidden=!rec.usingSamples;
   if(rec.usingSamples){
     note.textContent=lang==="en"
-      ?`Sample ${def.label} items loaded. Use ★ Presets (e.g. 26 JKT48 Setlists) or + Bulk add to customize.`
-      :`Daftar ${def.label} memakai item contoh. Gunakan ★ Preset (mis. 26 Setlist JKT48) atau + Banyak item untuk mengisi daftar.`;
+      ?`Sample ${def.label} items loaded (add manifest.json in ${def.folder}/ or use + Item / + Bulk add).`
+      :`Daftar ${def.label} belum diunggah, jadi ini item contoh. Taruh manifest.json di folder ${def.folder}/ atau gunakan + Item / + Banyak item.`;
   }
 
   // Hero plate
@@ -841,13 +899,13 @@ function render(){
       const cnt=document.createElement("span"); cnt.className="tcount"; cnt.textContent=t.items.length; lab.appendChild(cnt);
     }
     const ed=document.createElement("button"); ed.type="button"; ed.className="tedit"; ed.textContent="✎";
-    ed.dataset.edit=t.id; ed.setAttribute("aria-label","Edit tier "+t.n); lab.appendChild(ed);
+    ed.dataset.edit=t.id; ed.setAttribute("aria-label","Ubah tier "+t.n); lab.appendChild(ed);
     const z=document.createElement("div"); z.className="zone"; z.dataset.zone=t.id; z.setAttribute("aria-label","Tier "+t.n);
     for(const id of t.items)if(catalog[id])z.appendChild(itemEl(id));
     row.append(lab,z); board.appendChild(row);
   }
 
-  // Pool (with optional search filter)
+  // Pool (with search filter)
   const pool=$("pool"); pool.replaceChildren();
   const q=poolFilter.trim().toLowerCase();
   let shownCount=0;
@@ -862,7 +920,6 @@ function render(){
   // Sync inputs
   $("title").value=state.title;
   $("subtitle").value=state.subtitle;
-  $("handle").value=state.handle;
   $("fmt").value=state.fmt;
   $("exportScale").value=state.exportScale;
   $("labelStyle").value=state.labelStyle;
@@ -968,7 +1025,8 @@ document.addEventListener("click",e=>{
   if(z){moveItem(selId,z.dataset.zone);selId=null;render()}
 });
 document.addEventListener("keydown",e=>{
-  if((e.ctrlKey||e.metaKey)&&!e.altKey){
+  const typing=e.target&&e.target.matches&&e.target.matches("input,textarea,select");
+  if(!typing&&(e.ctrlKey||e.metaKey)&&!e.altKey){
     if(e.key.toLowerCase()==="z"&&!e.shiftKey){e.preventDefault();undo();return}
     if(e.key.toLowerCase()==="y"||(e.key.toLowerCase()==="z"&&e.shiftKey)){e.preventDefault();redo();return}
   }
@@ -987,7 +1045,7 @@ function openTier(id){
   const sw=$("tColors"); sw.replaceChildren();
   SAT[theme].forEach((col,i)=>{
     const b=document.createElement("button"); b.type="button"; b.style.setProperty("--c",col);
-    b.setAttribute("aria-label","Color "+(i+1)); b.setAttribute("aria-pressed",String(!pickHex&&i===pickColor));
+    b.setAttribute("aria-label","Warna "+(i+1)); b.setAttribute("aria-pressed",String(!pickHex&&i===pickColor));
     b.onclick=()=>{pickColor=i;pickHex=null;for(const x of sw.children)x.setAttribute("aria-pressed","false");b.setAttribute("aria-pressed","true")};
     sw.appendChild(b);
   });
@@ -1056,9 +1114,16 @@ $("addTier").onclick=()=>{
 $("addItem").onclick=()=>{$("iTitle").value="";$("iFile").value="";$("dItem").showModal()};
 $("iCancel").onclick=()=>$("dItem").close();
 async function readCover(file){
-  const bmp=await (window.createImageBitmap?createImageBitmap(file):new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)}));
+  let objUrl="";
+  const bmp=await (window.createImageBitmap?createImageBitmap(file):new Promise((res,rej)=>{
+    const i=new Image(); objUrl=URL.createObjectURL(file);
+    i.onload=()=>{URL.revokeObjectURL(objUrl);res(i)};
+    i.onerror=()=>{URL.revokeObjectURL(objUrl);rej()};
+    i.src=objUrl;
+  }));
   const w=bmp.width||bmp.naturalWidth, h=bmp.height||bmp.naturalHeight, s=Math.min(w,h), c=document.createElement("canvas"); c.width=c.height=256;
   c.getContext("2d").drawImage(bmp,(w-s)/2,(h-s)/2,s,s,0,0,256,256);
+  if(bmp.close)try{bmp.close()}catch{}
   return c;
 }
 $("fItem").addEventListener("submit",async()=>{
@@ -1077,89 +1142,58 @@ $("fItem").addEventListener("submit",async()=>{
   save(); render();
 });
 
-$("bulkAddBtn").onclick=()=>{$("bulkText").value="";$("dBulk").showModal()};
+$("bulkAddBtn").onclick=()=>{$("bulkText").value="";$("bulkFiles").value="";$("dBulk").showModal()};
 $("bCancel").onclick=()=>$("dBulk").close();
-$("fBulk").addEventListener("submit",()=>{
+$("fBulk").addEventListener("submit",async()=>{
   const lines=$("bulkText").value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).slice(0,60);
-  if(!lines.length)return;
+  const files=[...($("bulkFiles").files||[])].filter(f=>/^image\//.test(f.type)&&f.size<=25e6).slice(0,40);
+  if(!lines.length&&!files.length)return;
+  if(Object.keys(catalog).length+lines.length+files.length>180){toast(lang==="en"?"Too many items":"Terlalu banyak item");return}
   pushHistory();
   const rec=cats[catId];
+  let added=0;
   for(const line of lines){
     const id="c"+(++customN);
     addCatalog(rec,id,line.slice(0,60));
     state.custom.push([id,line.slice(0,60)]);
     state.pool.push(id);
+    added++;
+  }
+  for(const f of files){
+    try{
+      const c=await readCover(f), id="u"+(++customN);
+      const cleanName=f.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim().slice(0,60)||"Gambar";
+      addCatalog(rec,id,cleanName,{img:c,src:c.toDataURL("image/jpeg",.85)});
+      state.pool.push(id);
+      added++;
+    }catch{}
   }
   save(); render();
-  toast(lang==="en"?`${lines.length} items added`:`${lines.length} item ditambahkan`);
+  toast(lang==="en"?`${added} items added`:`${added} item ditambahkan`);
 });
 
-/* ---------- Preset Manager (including 26 JKT48 Setlists) ---------- */
-const STARTER_PRESETS=[
-  {
-    id:"jkt48_26_setlists",
-    name:"JKT48 — 26 Setlist Teater (Lengkap)",
-    cat:"setlist",
-    title:"JKT48 26 SETLIST",
-    subtitle:"26 Setlist Teater JKT48",
-    items:JKT48_26_SETLISTS
-  },
-  {
-    id:"jkt48_singles",
-    name:"JKT48 — Single Utama (1–28)",
-    cat:"single",
-    title:"JKT48 SINGLE",
-    subtitle:"Single Utama JKT48",
-    items:JKT48_SINGLES
-  },
-  {
-    id:"classic_sd",
-    name:"Template Klasik (S / A / B / C / D)",
-    tiers:[{n:"S",c:0},{n:"A",c:1},{n:"B",c:2},{n:"C",c:3},{n:"D",c:4}]
-  },
-  {
-    id:"extended_splus",
-    name:"Template Lengkap (S+ / S / A / B / C / D / F)",
-    tiers:[{n:"S+",c:5},{n:"S",c:0},{n:"A",c:1},{n:"B",c:2},{n:"C",c:3},{n:"D",c:4},{n:"F",c:0}]
-  }
-];
-
-function applyStarterPreset(p){
+/* ---------- Preset Manager (General Tier Templates Only) ---------- */
+function applyGeneralPreset(p){
   pushHistory();
-  if(p.tiers){
-    const allItems=[...state.tiers.flatMap(t=>t.items),...state.pool];
-    state.tiers=p.tiers.map((t,i)=>({id:"t"+(i+1),n:t.n,c:t.c,hex:null,items:[]}));
-    state.pool=allItems;
-  }
-  if(p.items){
-    const rec=cats[catId];
-    rec.usingSamples=false;
-    rec.base=[];
-    resetCatalog(rec);
-    state.custom=[];
-    state.pool=[];
-    state.tiers.forEach(t=>t.items=[]);
-    if(p.title)state.title=p.title;
-    if(p.subtitle)state.subtitle=p.subtitle;
-    p.items.forEach(title=>{
-      const id="c"+(++customN);
-      addCatalog(rec,id,title);
-      state.custom.push([id,title]);
-      state.pool.push(id);
-    });
-  }
+  const allItems=[...state.tiers.flatMap(t=>t.items),...state.pool];
+  state.tiers=p.tiers.map((t,i)=>({id:"t"+(i+1),n:t.n,c:t.c,hex:null,items:[]}));
+  state.pool=allItems;
   save(); render();
-  toast(lang==="en"?"Preset loaded":"Preset dimuat");
+  toast(lang==="en"?"Tier preset applied":"Preset tier diterapkan");
 }
 
 function renderPresetsDialog(){
   const box=$("starterPresetList"); box.replaceChildren();
-  STARTER_PRESETS.forEach(p=>{
-    const b=document.createElement("button"); b.type="button"; b.className="mini-btn"; b.style.textAlign="left";
-    b.textContent="★ "+p.name;
-    b.onclick=async()=>{
-      if(p.cat&&p.cat!==catId)await switchCat(p.cat);
-      applyStarterPreset(p);
+  GENERAL_PRESETS.forEach(p=>{
+    const b=document.createElement("button"); b.type="button"; b.className="mini-btn preset-card";
+    const left=document.createElement("span");
+    left.textContent="★ "+(p.name[lang]||p.name.id);
+    const right=document.createElement("span");
+    right.className="preset-badges";
+    right.textContent=p.tiers.length+" tier";
+    b.append(left,right);
+    b.onclick=()=>{
+      applyGeneralPreset(p);
       $("dPresets").close();
     };
     box.appendChild(b);
@@ -1206,7 +1240,7 @@ $("savePresetBtn").onclick=()=>{
   toast(lang==="en"?"Preset saved":"Preset disimpan");
 };
 
-/* ---------- Studio Controls, Search & JSON I/O ---------- */
+/* ---------- Studio Controls & Search ---------- */
 $("btnUndo").onclick=undo;
 $("btnRedo").onclick=redo;
 
@@ -1228,16 +1262,15 @@ $("clearAllTiers").onclick=()=>{
 
 $("title").addEventListener("input",e=>{state.title=e.target.value;drawHero();save()});
 $("subtitle").addEventListener("input",e=>{state.subtitle=e.target.value;$("subPill").hidden=!e.target.value.trim();$("subPill").textContent=e.target.value.trim();save()});
-$("handle").addEventListener("input",e=>{state.handle=e.target.value;save()});
 $("fmt").addEventListener("change",e=>{state.fmt=e.target.value;save()});
 $("exportScale").addEventListener("change",e=>{state.exportScale=e.target.value;save()});
 $("labelStyle").addEventListener("change",e=>{state.labelStyle=e.target.value;state.showTitles=e.target.value!=="none";save();render()});
-$("bgPattern").addEventListener("change",e=>{state.bgPattern=e.target.value;save()});
-$("bgColor").addEventListener("input",e=>{state.bgColor=e.target.value;state.bgPattern="solid";$("bgPattern").value="solid";$("bgColorHex").textContent=e.target.value.toUpperCase();save()});
-$("bgFit").addEventListener("change",e=>{state.bgFit=e.target.value;save()});
-$("bgDim").addEventListener("input",e=>{state.bgDim=+e.target.value;$("bgDimOut").textContent=state.bgDim+"%";save()});
-$("tileRadius").addEventListener("input",e=>{state.tileRadius=+e.target.value;save();render()});
-$("jitter").addEventListener("input",e=>{state.jitter=+e.target.value;save();render()});
+$("bgPattern").addEventListener("change",e=>{state.bgPattern=e.target.value;applyPosterLiveStyle();save()});
+$("bgColor").addEventListener("input",e=>{state.bgColor=e.target.value;state.bgPattern="solid";$("bgPattern").value="solid";$("bgColorHex").textContent=e.target.value.toUpperCase();applyPosterLiveStyle();save()});
+$("bgFit").addEventListener("change",e=>{state.bgFit=e.target.value;applyPosterLiveStyle();save()});
+$("bgDim").addEventListener("input",e=>{state.bgDim=+e.target.value;$("bgDimOut").textContent=state.bgDim+"%";applyPosterLiveStyle();save()});
+$("tileRadius").addEventListener("input",e=>{state.tileRadius=+e.target.value;$("tileRadiusOut").textContent=state.tileRadius+"px";document.documentElement.style.setProperty("--tile-r",state.tileRadius+"px");save()});
+$("jitter").addEventListener("input",e=>{state.jitter=+e.target.value;$("jitterOut").textContent=state.jitter+"%";render();save()});
 $("useGlyphFont").addEventListener("change",e=>{state.useGlyphFont=e.target.checked;save();render()});
 $("showScrews").addEventListener("change",e=>{state.showScrews=e.target.checked;save();render()});
 $("showCounts").addEventListener("change",e=>{state.showCounts=e.target.checked;save();render()});
@@ -1245,12 +1278,21 @@ $("compactTiles").addEventListener("change",e=>{state.compactTiles=e.target.chec
 
 $("bgImgFile").addEventListener("change",e=>{
   const f=e.target.files[0]; if(!f)return;
+  const nextUrl=URL.createObjectURL(f);
   const img=new Image();
-  img.onload=()=>{bgImageObj=img;toast(lang==="en"?"Background image loaded":"Gambar latar dimuat")};
-  img.onerror=()=>toast(lang==="en"?"Could not read image":"Gambar tidak bisa dibaca");
-  img.src=URL.createObjectURL(f);
+  img.onload=()=>{
+    if(bgImgUrl)URL.revokeObjectURL(bgImgUrl);
+    bgImgUrl=nextUrl; bgImageObj=img; applyPosterLiveStyle();
+    toast(lang==="en"?"Background image loaded":"Gambar latar dimuat");
+  };
+  img.onerror=()=>{URL.revokeObjectURL(nextUrl);toast(lang==="en"?"Could not read image":"Gambar tidak bisa dibaca")};
+  img.src=nextUrl;
 });
-$("clearBgImg").onclick=()=>{bgImageObj=null;$("bgImgFile").value="";toast(lang==="en"?"Background image cleared":"Gambar latar dihapus")};
+$("clearBgImg").onclick=()=>{
+  if(bgImgUrl){URL.revokeObjectURL(bgImgUrl);bgImgUrl=""}
+  bgImageObj=null;$("bgImgFile").value="";applyPosterLiveStyle();
+  toast(lang==="en"?"Background image cleared":"Gambar latar dihapus");
+};
 
 $("reset").onclick=()=>{
   if(!confirm(lang==="en"?"Reset tiers and items for this list?":"Atur ulang tier dan item untuk daftar ini?"))return;
@@ -1264,35 +1306,10 @@ $("reset").onclick=()=>{
   delete savedRaw.states[catId]; save(); render(); toast(lang==="en"?"Reset complete":"Sudah diatur ulang");
 };
 
-// JSON Project Export / Import
-$("btnExportJson").onclick=()=>{
-  const payload={app:"ayo-senyumlah-tierlist",version:3,theme,catId,state:exportState()};
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
-  download(blob,"tierlist-"+catId+".json");
-  toast(lang==="en"?"JSON project exported":"Proyek JSON diekspor");
-};
-$("btnImportJson").onclick=()=>$("jsonFile").click();
-$("jsonFile").addEventListener("change",async e=>{
-  const f=e.target.files[0]; if(!f)return;
-  try{
-    const obj=JSON.parse(await f.text());
-    if(!obj||!obj.state)throw 0;
-    if(obj.catId&&CATS.some(c=>c.id===obj.catId)&&obj.catId!==catId)await switchCat(obj.catId);
-    pushHistory();
-    if(obj.theme==="paper"||obj.theme==="ransom")theme=obj.theme;
-    const rec=cats[catId];
-    resetCatalog(rec);
-    rec.state=sanitize(obj.state,rec);
-    useCat(rec); save(); render();
-    toast(lang==="en"?"JSON project imported":"Proyek JSON dimuat");
-  }catch{toast(lang==="en"?"Invalid JSON file":"File JSON tidak valid")}
-  e.target.value="";
-});
-
 let toastTimer=0;
 function toast(msg,ms=2200){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);if(ms)toastTimer=setTimeout(()=>t.classList.remove("show"),ms)}
 
-/* ---------- Share Link ---------- */
+/* ---------- Share Link (v2 Compatible) ---------- */
 const b64u=t=>{const b=new TextEncoder().encode(t);let s="";for(const x of b)s+=String.fromCharCode(x);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
 const unb64u=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)));
 async function copyLink(){
@@ -1471,11 +1488,21 @@ function renderExport(){
     y+=h+gapRow;
   });
 
-  if(state.handle){
-    g.font="900 34px system-ui,sans-serif"; const tw=g.measureText(state.handle).width, pw=Math.min(CW,tw+180), px=M+(CW-pw)/2;
+  const footerMsg=(I18N[lang]||I18N.id).footerCta;
+  if(footerMsg){
+    let fs=26;
+    const maxTextW=CW-116;
+    g.font=`900 ${fs}px system-ui,sans-serif`;
+    let tw=g.measureText(footerMsg).width;
+    if(tw>maxTextW){
+      fs=Math.max(13,Math.floor(fs*(maxTextW/tw)));
+      g.font=`900 ${fs}px system-ui,sans-serif`;
+      tw=g.measureText(footerMsg).width;
+    }
+    const pw=Math.min(CW,tw+124), px=M+(CW-pw)/2;
     card(g,px,footY,pw,footH,footH/2,"#ffffff",ink,6,SH);
-    g.fillStyle=ink; for(const dx of [36,pw-36]){g.beginPath();g.arc(px+dx,footY+footH/2,10,0,6.2832);g.fill()}
-    g.textAlign="center"; g.textBaseline="middle"; g.fillText(state.handle,px+pw/2,footY+footH/2+2);
+    g.fillStyle=ink; for(const dx of [32,pw-32]){g.beginPath();g.arc(px+dx,footY+footH/2,8,0,6.2832);g.fill()}
+    g.textAlign="center"; g.textBaseline="middle"; g.fillText(footerMsg,px+pw/2,footY+footH/2+2);
   }
   return cv;
 }
@@ -1532,7 +1559,7 @@ $("share").onclick=()=>busy(lang==="en"?"Preparing share…":"Menyiapkan gambar�
 /* ---------- Boot ---------- */
 (async()=>{
   try{
-    const s=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem("ayo-senyumlah:tierlist:v2")||"null");
+    const s=JSON.parse(localStorage.getItem(STORE)||localStorage.getItem(STORE_V2)||"null");
     if(s&&typeof s==="object"&&s.states&&typeof s.states==="object")savedRaw={states:s.states,theme:s.theme,lang:s.lang,cat:s.cat};
   }catch{}
   theme=savedRaw.theme==="ransom"?"ransom":"paper";
