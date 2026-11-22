@@ -207,6 +207,12 @@ body.editing .toast{bottom:calc(230px + env(safe-area-inset-bottom))}
 .theme canvas{display:block;width:100%;height:auto;border-radius:8px;background:#fff}
 .theme .tlabel{display:block;margin-top:6px;font-size:12.5px;font-weight:800}
 .theme[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+.tierlink{display:block;text-decoration:none;background:#f3e6d0;color:#111;border:3px solid #111;box-shadow:4px 4px 0 #111;border-radius:14px}
+.tierlink canvas{background:transparent}
+.tierbtn{display:inline-block;margin-top:14px;padding:11px 18px;background:#f3e6d0;color:#111;font-family:"Poppins","Montserrat","Arial Black",system-ui,sans-serif;font-weight:900;font-size:15px;text-decoration:none;border:3px solid #111;border-radius:14px;box-shadow:4px 4px 0 #111;transition:transform .1s,box-shadow .1s}
+.tierbtn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #111}
+.tierbtn:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+@media(hover:hover){.tierlink:hover{border-color:#111!important;transform:translate(1px,1px)}}
 @media(hover:hover){.theme:not([aria-pressed=true]):hover{border-color:#fff}}
 /* Pink cut-outs theme */
 html[data-theme="ransom"]{
@@ -251,6 +257,77 @@ html[data-theme="ransom"] .sheet::before,html[data-theme="ransom"] .sheet::after
   .actions{position:sticky;bottom:0}
 }
 @media(prefers-reduced-motion:reduce){.btn,.toast{transition:none}}
+
+/* ===== Sections, phone action bar and theme surfaces ===== */
+.controls{gap:16px}
+.resetrow{display:flex;justify-content:flex-end;margin-top:-4px}
+.sec{display:block;min-width:0;border-top:2px dashed var(--line);padding-top:6px}
+.sec>summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:44px;border-radius:10px;-webkit-tap-highlight-color:transparent;
+}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary h2{display:flex;align-items:center;gap:10px;margin:0;font-size:15px;font-weight:800}
+.sec>summary h2::before{content:"";flex:none;width:12px;height:22px;border-radius:2px;background:var(--tab,var(--yellow));transform:rotate(-8deg)}
+.sec>summary::after{
+  content:"";flex:none;width:9px;height:9px;margin-right:4px;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);
+  transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s;
+}
+.sec[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.sec>summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.secbody{display:grid;gap:12px;padding:4px 0 14px;min-width:0}
+.sec:nth-of-type(1){--tab:#2c9ced}
+.sec:nth-of-type(2){--tab:#fddd0c}
+.sec:nth-of-type(3){--tab:#0fb456}
+.sec:nth-of-type(4){--tab:#fd5fba}
+.sec:nth-of-type(5){--tab:#fd860f}
+.btn .short{display:none}
+
+/* Paper theme: the card is a sheet of paper with a fine grain */
+.controls,.actions{background-color:#fffefb;background-image:radial-gradient(rgba(70,55,30,.055) 1px,transparent 1px);background-size:7px 7px}
+body{transition:background-color .35s}
+.controls,.actions,.btn,.sec>summary h2,textarea,select,.tile,.chip{transition:background-color .25s,border-color .25s,box-shadow .25s,color .25s}
+
+/* Pink theme: cut-out collage surfaces */
+html[data-theme="ransom"] .controls{
+  border:4px solid #ed0487;border-radius:6px;background-color:#fff7fb;background-image:none;
+  box-shadow:7px 7px 0 rgba(88,0,50,.38);
+}
+html[data-theme="ransom"] .actions{background-color:#fff7fb;background-image:none;border-top:4px solid #ed0487;border-radius:0}
+html[data-theme="ransom"] .sec{border-top:0;padding-top:2px}
+html[data-theme="ransom"] .sec>summary h2,html[data-theme="ransom"] .group>.grouphead h2{
+  background:#faf5f9;border:3px solid #ed0487;color:#ed0487;padding:3px 12px;border-radius:2px;
+  box-shadow:3px 3px 0 rgba(237,4,135,.28);transform:rotate(-1.2deg);
+}
+html[data-theme="ransom"] .sec:nth-of-type(even)>summary h2{transform:rotate(1deg)}
+html[data-theme="ransom"] .sec>summary h2::before{display:none}
+html[data-theme="ransom"] .sec>summary::after{border-color:#ed0487}
+html[data-theme="ransom"] .btn{border-width:3px;border-radius:4px;box-shadow:3px 3px 0 var(--ink)}
+html[data-theme="ransom"] .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+html[data-theme="ransom"] .btn[disabled]{box-shadow:none}
+html[data-theme="ransom"] textarea,html[data-theme="ransom"] select{border-width:3px;border-color:#ed0487;border-radius:4px}
+html[data-theme="ransom"] .tile,html[data-theme="ransom"] .chip{border-width:3px;border-radius:4px;border-color:#f3b6d6}
+html[data-theme="ransom"] .tile[aria-pressed=true]{border-color:var(--ink)}
+html[data-theme="ransom"] .optsbox{border-radius:4px}
+html[data-theme="ransom"] .sheet{box-shadow:0 0 0 7px rgba(255,255,255,.4),0 22px 40px -16px rgba(60,0,35,.7)}
+html[data-theme="ransom"] .sheet canvas{border-radius:2px}
+
+/* Phones: the action bar stays at the bottom while you adjust things */
+@media(max-width:899px){
+  .page{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .actions{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;display:flex;gap:6px;
+    padding:10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left));
+    border-radius:16px 16px 0 0;box-shadow:0 -10px 24px -10px rgba(0,0,0,.5);
+  }
+  .actions .btn{flex:1 1 0;min-width:0;min-height:46px;padding:0 4px;font-size:13px}
+  .btn .long{display:none}
+  .btn .short{display:inline}
+  body.typing .actions,body.editing .actions{display:none}
+  .toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+  html[data-theme="ransom"] .actions{border-radius:0}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 </style>
 </head>
 <body>
@@ -266,6 +343,7 @@ html[data-theme="ransom"] .sheet::before,html[data-theme="ransom"] .sheet::after
   <header class="top">
     <h1 class="brand"><canvas id="hero" aria-hidden="true" width="10" height="10"></canvas><span class="sr">Ayo Senyumlah</span></h1>
     <p class="tag" data-i18n="tag">Specimen glyph generator. Type something and download it as paper-cut lettering.</p>
+    <a class="tierbtn" id="tierBtn" href="tierlist.html" data-i18n="tierCta">Try the Tier list →</a>
   </header>
 
   <main class="app">
@@ -292,7 +370,7 @@ html[data-theme="ransom"] .sheet::before,html[data-theme="ransom"] .sheet::after
           <p class="hint" id="hint" data-i18n="hint">Letters, numbers, symbols and accents have glyphs. Lowercase turns into capitals.</p>
           <p class="hint" id="boxInfo" hidden data-i18n="boxInfo">In this theme, text between [ and ] becomes a box.</p>
           <p class="hint warn" id="warn" hidden></p>
-          <p class="hint warn" id="over" hidden data-i18n="over">The text is larger than the canvas. Try “Fit to canvas”.</p>
+          <p class="hint warn" id="over" hidden><span data-i18n="over">The text is larger than the canvas.</span> <button type="button" class="link" id="overFit" data-i18n="fit">Fit to canvas</button></p>
         </div>
         <details class="glyphs" id="glyphs">
           <summary><span data-i18n="glyphSet">Glyph set</span> <small data-i18n="glyphTap">Tap a glyph to add it</small></summary>
@@ -300,8 +378,9 @@ html[data-theme="ransom"] .sheet::before,html[data-theme="ransom"] .sheet::after
         </details>
       </div>
 
-      <div class="group">
-        <h2 data-i18n="lettering">Lettering</h2>
+      <details class="group sec" data-sec="lettering" open>
+        <summary><h2 data-i18n="lettering">Lettering</h2></summary>
+        <div class="secbody">
         <div class="field"><label for="size" data-i18n="size">Size</label><output id="sizeOut" for="size">260</output><input id="size" type="range" min="40" max="500" value="260">
           <button type="button" class="link" id="fit" data-i18n="fit">Fit to canvas</button></div>
         <div class="field"><label for="space" data-i18n="space">Letter spacing</label><output id="spaceOut" for="space">10</output><input id="space" type="range" min="-30" max="70" value="10"></div>
@@ -310,10 +389,12 @@ html[data-theme="ransom"] .sheet::before,html[data-theme="ransom"] .sheet::after
         <div class="field"><label for="rand" data-i18n="rand">Position randomness</label><output id="randOut" for="rand">4</output><input id="rand" type="range" min="0" max="20" value="4"></div>
         <div class="field"><label for="boxRamp" data-i18n="boxRamp">Box text: small to large</label><output id="boxRampOut" for="boxRamp">0%</output><input id="boxRamp" type="range" min="0" max="100" value="0"></div>
         <label class="check"><input id="center" type="checkbox" checked> <span data-i18n="center">Center each line</span></label>
-      </div>
+        </div>
+      </details>
 
-      <div class="group">
-        <h2 data-i18n="paper">Paper</h2>
+      <details class="group sec" data-sec="paper">
+        <summary><h2 data-i18n="paper">Paper</h2></summary>
+        <div class="secbody">
         <div class="field">
           <label for="bg" data-i18n="bg">Background</label><span></span>
           <div class="swatches" id="swatches" style="grid-column:1/-1">
@@ -366,17 +447,20 @@ html[data-theme="ransom"] .sheet::before,html[data-theme="ransom"] .sheet::after
             <option value="3840" selected>3840 px</option>
           </select>
         </div>
-        <button type="button" class="link" id="reset" data-i18n="reset">Reset settings</button>
-      </div>
+        </div>
+      </details>
 
-      <div class="group">
-        <h2 data-i18n="linkTitle">Share a link</h2>
+      <details class="group sec" data-sec="link">
+        <summary><h2 data-i18n="linkTitle">Share a link</h2></summary>
+        <div class="secbody">
         <p class="hint" data-i18n="linkHint">Copies a link that opens this exact lettering, including any letters you moved. Uploaded images are not included.</p>
         <button type="button" class="btn" id="copyLink" data-i18n="copyLink">Copy link</button>
-      </div>
+        </div>
+      </details>
 
-      <div class="group">
-        <h2 data-i18n="gifTitle">Animation (GIF)</h2>
+      <details class="group sec" data-sec="gif">
+        <summary><h2 data-i18n="gifTitle">Animation (GIF)</h2></summary>
+        <div class="secbody">
         <p class="hint" data-i18n="gifHint">Turns your lettering into a looping GIF, using the current background and canvas shape. GIFs are limited to 256 colors, so gradients may look banded.</p>
         <p class="hint warn" id="gifTransHint" hidden data-i18n="gifTrans">Transparent background: GIF edges look slightly rough, which is a limit of the format.</p>
         <div class="field">
@@ -407,10 +491,12 @@ html[data-theme="ransom"] .sheet::before,html[data-theme="ransom"] .sheet::after
           <button type="button" class="btn" id="gifPreview" aria-pressed="false">Preview animation</button>
           <button type="button" class="btn btn-primary" id="gifMake" data-i18n="gifMake">Create GIF</button>
         </div>
-      </div>
+        </div>
+      </details>
 
-      <div class="group">
-        <h2 data-i18n="stickers">Stickers</h2>
+      <details class="group sec" data-sec="stickers">
+        <summary><h2 data-i18n="stickers">Stickers</h2></summary>
+        <div class="secbody">
         <p class="hint" data-i18n="stickerHint">Each word or letter becomes its own transparent image in one ZIP. Import them into WhatsApp with any sticker maker app.</p>
         <div class="field">
           <label for="stSplit" data-i18n="stSplit">Split into</label><span></span>
@@ -429,14 +515,17 @@ html[data-theme="ransom"] .sheet::before,html[data-theme="ransom"] .sheet::after
           </select>
         </div>
         <button type="button" class="btn" id="stDl" data-i18n="stDl">Download stickers (ZIP)</button>
-      </div>
+        </div>
+      </details>
+
+      <div class="resetrow"><button type="button" class="link" id="reset" data-i18n="reset">Reset settings</button></div>
 
       <div class="actions" id="actions">
         <button type="button" class="btn btn-shuffle" id="regen" data-i18n="shuffle">Shuffle</button>
         <button type="button" class="btn btn-share" id="share" hidden data-i18n="share">Share</button>
-        <button type="button" class="btn btn-primary" id="png" data-i18n="png">Download PNG</button>
-        <button type="button" class="btn" id="svg" data-i18n="svg">Download SVG</button>
-        <button type="button" class="btn" id="copy" hidden data-i18n="copy">Copy image</button>
+        <button type="button" class="btn btn-primary" id="png"><span class="long" data-i18n="png">Download PNG</span><span class="short" data-i18n="pngS">PNG</span></button>
+        <button type="button" class="btn" id="svg"><span class="long" data-i18n="svg">Download SVG</span><span class="short" data-i18n="svgS">SVG</span></button>
+        <button type="button" class="btn" id="copy" hidden><span class="long" data-i18n="copy">Copy image</span><span class="short" data-i18n="copyS">Copy</span></button>
       </div>
     </section>
   </main>
@@ -511,7 +600,7 @@ const I18N={
     tag:"Specimen glyph generator. Type something and download it as paper-cut lettering.",
     preview:"Preview",settings:"Settings",text:"Text",textLabel:"Text to render",ph:"Type something",done:"Done",
     hint:"Letters, numbers, symbols and accents have glyphs. Lowercase turns into capitals.",
-    over:"The text is larger than the canvas. Try “Fit to canvas”.",
+    over:"The text is larger than the canvas.",pngS:"PNG",svgS:"SVG",copyS:"Copy",
     glyphSet:"Glyph set",glyphTap:"Tap a glyph to add it",
     gLetters:"Letters and numbers",gPunct:"Punctuation and symbols",gAccents:"Accented letters",gFun:"Extras",
     lettering:"Lettering",size:"Size",fit:"Fit to canvas",space:"Letter spacing",lh:"Line height",rot:"Rotation",rand:"Position randomness",center:"Center each line",
@@ -539,6 +628,7 @@ const I18N={
     boxChip:"Box around text",blk_MENGGANDENG:"Ready-made word MENGGANDENG",
     boxInfo:"In this theme, text between [ and ] becomes a box.",
     boxRamp:"Box text: small to large",
+    tierLink:"Tier list",tierCta:"Try the Tier list →",
     themeLabel:"Theme",th_paper:"Paper cut",th_ransom:"Pink cut-outs",example:"Example",
     t_rose:"Pink gradient",t_hearts:"Pink hearts",
     share:"Share",busyShare:"Preparing image…",
@@ -559,7 +649,7 @@ const I18N={
     tag:"Generator glyph specimen. Ketik sesuatu lalu unduh sebagai huruf potongan kertas.",
     preview:"Pratinjau",settings:"Pengaturan",text:"Teks",textLabel:"Teks yang dirender",ph:"Ketik sesuatu",done:"Selesai",
     hint:"Huruf, angka, simbol, dan aksen punya glyph. Huruf kecil otomatis jadi kapital.",
-    over:"Teks lebih besar dari kanvas. Coba “Sesuaikan ke kanvas”.",
+    over:"Teks lebih besar dari kanvas.",pngS:"PNG",svgS:"SVG",copyS:"Salin",
     glyphSet:"Set glyph",glyphTap:"Ketuk glyph untuk menambahkan",
     gLetters:"Huruf dan angka",gPunct:"Tanda baca dan simbol",gAccents:"Huruf beraksen",gFun:"Ekstra",
     lettering:"Huruf",size:"Ukuran",fit:"Sesuaikan ke kanvas",space:"Jarak huruf",lh:"Tinggi baris",rot:"Rotasi",rand:"Acak posisi",center:"Rata tengah tiap baris",
@@ -587,6 +677,7 @@ const I18N={
     boxChip:"Kotak untuk teks",blk_MENGGANDENG:"Kata siap pakai MENGGANDENG",
     boxInfo:"Di tema ini, teks di antara [ dan ] menjadi kotak.",
     boxRamp:"Teks kotak: kecil ke besar",
+    tierLink:"Tier list",tierCta:"Coba Tier list →",
     themeLabel:"Tema",th_paper:"Potongan kertas",th_ransom:"Huruf tempel pink",example:"Contoh",
     t_rose:"Gradasi pink",t_hearts:"Hati pink",
     share:"Bagikan",busyShare:"Menyiapkan gambar…",
@@ -1715,13 +1806,31 @@ function buildThemeCards(){
     b.addEventListener("click",()=>{if(theme!==name)setTheme(name,{preset:true})});
     box.appendChild(b);
   }
+  const a=document.createElement("a"); a.className="theme tierlink"; a.href="tierlist.html";
+  const c=document.createElement("canvas"); c.width=272; c.height=136; drawTierThumb(c); a.appendChild(c);
+  const l=document.createElement("span"); l.className="tlabel"; l.dataset.i18n="tierLink"; l.textContent=T("tierLink"); a.appendChild(l);
+  box.appendChild(a);
+}
+/* A tiny poster: three chunky rows, like the tier list page. */
+function drawTierThumb(cv){
+  const g=cv.getContext("2d"), W=cv.width, H=cv.height, ink="#111";
+  g.fillStyle="#f3e6d0"; g.fillRect(0,0,W,H);
+  const rows=[["#e8626f","#ffbcc5"],["#e0b744","#fde6a3"],["#53d3d8","#b6eaee"]], rh=34, gap=8, x=14, w=W-28-6;
+  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+  rows.forEach(([sat,light],i)=>{
+    const y=12+i*(rh+gap);
+    g.fillStyle=ink; rr(x+5,y+5,w,rh,10); g.fill();
+    g.fillStyle=light; rr(x,y,w,rh,10); g.fill(); g.lineWidth=3; g.strokeStyle=ink; rr(x,y,w,rh,10); g.stroke();
+    g.fillStyle=sat; rr(x+5,y+5,30,rh-10,6); g.fill(); g.lineWidth=2.5; rr(x+5,y+5,30,rh-10,6); g.stroke();
+    g.fillStyle="#fff"; for(let k=0;k<(3-i);k++){rr(x+46+k*30,y+6,24,rh-12,5);g.fill();g.stroke()}
+  });
 }
 function syncThemeCards(){
-  for(const b of document.querySelectorAll(".theme"))b.setAttribute("aria-pressed",String(b.dataset.theme===theme));
+  for(const b of document.querySelectorAll(".theme[data-theme]"))b.setAttribute("aria-pressed",String(b.dataset.theme===theme));
 }
 async function drawThemeThumbs(){
   await Promise.all(Object.keys(THEMES_DATA).map(loadTheme));
-  for(const b of document.querySelectorAll(".theme"))drawThemeThumb(b.querySelector("canvas"),themeStore[b.dataset.theme]);
+  for(const b of document.querySelectorAll(".theme[data-theme]"))drawThemeThumb(b.querySelector("canvas"),themeStore[b.dataset.theme]);
 }
 function showTheme(name,t){
   theme=name; activateTheme(t);
@@ -1884,9 +1993,9 @@ for(const b of document.querySelectorAll(".lang button")){
 /* Mobile keyboard: it should only stay open while typing in the text box.
    Touching any other control closes it, and "Done" closes it on demand. */
 const coarse=matchMedia("(pointer: coarse)");
-el.txt.addEventListener("focus",()=>{if(coarse.matches)$("kbdDone").hidden=false});
+el.txt.addEventListener("focus",()=>{if(coarse.matches){$("kbdDone").hidden=false;document.body.classList.add("typing")}});
 el.txt.addEventListener("blur",()=>{
-  setTimeout(()=>{if(document.activeElement!==el.txt)$("kbdDone").hidden=true},250);
+  setTimeout(()=>{if(document.activeElement!==el.txt){$("kbdDone").hidden=true;document.body.classList.remove("typing")}},250);
 });
 $("kbdDone").addEventListener("click",()=>el.txt.blur());
 document.addEventListener("pointerdown",e=>{
@@ -1903,8 +2012,21 @@ if("ResizeObserver" in window){
   }).observe(hero.parentElement);
 }
 
+/* ---------- Collapsible sections (remembered between visits) ---------- */
+function initSections(){
+  const KEY="ayo-senyumlah:sections";
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch{}
+  for(const d of document.querySelectorAll("details.sec")){
+    const id=d.dataset.sec;
+    if(typeof saved[id]==="boolean")d.open=saved[id];
+    d.addEventListener("toggle",()=>{saved[id]=d.open;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}});
+  }
+}
+$("overFit").onclick=()=>$("fit").click();
+
 /* ---------- Start ---------- */
-buildTiles(); buildThemeCards(); loadSaved(); const linked=applyLinkFromHash(); fixStickerFormat(); lastNorm=normText(el.txt.value); syncSwatches(); syncBg(); applyLang();
+initSections(); buildTiles(); buildThemeCards(); loadSaved(); const linked=applyLinkFromHash(); fixStickerFormat(); lastNorm=normText(el.txt.value); syncSwatches(); syncBg(); applyLang();
 if(linked==="bad")toast(T("linkBad"),3500);
 const startTheme=THEMES_DATA[el.theme.value]?el.theme.value:"paper";
 loadTheme(startTheme).then(t=>{
