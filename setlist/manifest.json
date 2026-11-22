@@ -2,80 +2,31 @@
 {
   "_help": "Optional. Put cover images in this folder and list them here to replace the sample items, for example: {\"id\":\"item1\",\"title\":\"Judul\",\"file\":\"item1.jpg\"}",
   "items": [
-    {
-      "id": "item1",
-      "title": "Pajama Drive",
-      "file": "1.jpg"
-    },
-    {
-      "id": "item2",
-      "title": "Aturan Anti Cinta",
-      "file": "2.jpg"
-    },
-    {
-      "id": "item3",
-      "title": "Demi Seseorang",
-      "file": "3.jpg"
-    },
-    {
-      "id": "item4",
-      "title": "Dewi Teater",
-      "file": "4.jpg"
-    },
-    {
-      "id": "item5",
-      "title": "Fajar Sang Idola",
-      "file": "5.jpg"
-    },
-    {
-      "id": "item6",
-      "title": "Sekarang Sedang Jatuh Cinta",
-      "file": "6.jpg"
-    },
-    {
-      "id": "item7",
-      "title": "Matahari Milikku",
-      "file": "7.jpg"
-    },
-    {
-      "id": "item8",
-      "title": "Gadis-gadis Remaja",
-      "file": "8.jpg"
-    },
-    {
-      "id": "item9",
-      "title": "Back Hip Circle",
-      "file": "9.jpg"
-    },
-    {
-      "id": "item10",
-      "title": "Bel Terakhir Berbunyi",
-      "file": "10.jpg"
-    },
-    {
-      "id": "item11",
-      "title": "Cara Meminum Ramune",
-      "file": "11.jpg"
-    },
-    {
-      "id": "item12",
-      "title": "Sambil Menggandeng Erat Tanganku",
-      "file": "12.jpg"
-    },
-    {
-      "id": "item13",
-      "title": "Tunas Dibalik Seragam",
-      "file": "13.jpg"
-    },
-    {
-      "id": "item14",
-      "title": "Ingin Bertemu",
-      "file": "14.jpg"
-    },
-    {
-      "id": "item15",
-      "title": "Pertaruhan Cinta",
-      "file": "15.jpg"
-    }
+    {"id": "item1", "title": "Pajama Drive", "file": "1.jpg"},
+    {"id": "item2", "title": "Aturan Anti Cinta", "file": "2.jpg"},
+    {"id": "item3", "title": "Demi Seseorang", "file": "3.jpg"},
+    {"id": "item4", "title": "Dewi Teater", "file": "4.jpg"},
+    {"id": "item5", "title": "Fajar Sang Idola", "file": "5.jpg"},
+    {"id": "item6", "title": "Sekarang Sedang Jatuh Cinta", "file": "6.jpg"},
+    {"id": "item7", "title": "Matahari Milikku", "file": "7.jpg"},
+    {"id": "item8", "title": "Gadis-gadis Remaja", "file": "8.jpg"},
+    {"id": "item9", "title": "Back Hip Circle", "file": "9.jpg"},
+    {"id": "item10", "title": "Bel Terakhir Berbunyi", "file": "10.jpg"},
+    {"id": "item11", "title": "Cara Meminum Ramune", "file": "11.jpg"},
+    {"id": "item12", "title": "Sambil Menggandeng Erat Tanganku", "file": "12.jpg"},
+    {"id": "item13", "title": "Tunas Dibalik Seragam", "file": "13.jpg"},
+    {"id": "item14", "title": "Ingin Bertemu", "file": "14.jpg"},
+    {"id": "item15", "title": "Pertaruhan Cinta", "file": "15.jpg"},
+    {"id": "item16", "title": "Believe Team J", "file": "16.jpg"},
+    {"id": "item17", "title": "Believe Team K3", "file": "17.jpg"},
+    {"id": "item18", "title": "Himawarigumi", "file": "18.jpg"},
+    {"id": "item19", "title": "Romansa Sang Gadis", "file": "19.jpg"},
+    {"id": "item20", "title": "Pertunjukan JKT48 di AKB48 teater", "file": "20.jpg"},
+    {"id": "item21", "title": "Fly! Team T", "file": "21.jpg"},
+    {"id": "item22", "title": "Banzai!", "file": "22.jpg"},
+    {"id": "item23", "title": "Kira Kira Girls", "file": "23.jpg"},
+    {"id": "item24", "title": "Itadaki Love", "file": "24.jpg"},
+    {"id": "item25", "title": "Passion 200%", "file": "25.jpg"},
+    {"id": "item26", "title": "Dream Bakudan", "file": "26.jpg"}
   ]
 }
