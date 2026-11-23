@@ -3,8 +3,8 @@
     {
       "id": "love",
       "title": "Team Love",
-      "manifest": "oshi/love/manifest.json",
-      "basePath": "oshi/love/"
+      "manifest": "love/manifest.json",
+      "basePath": "love/"
     }
   ]
 }
