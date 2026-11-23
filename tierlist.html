@@ -65,7 +65,8 @@ body.studio-open .page{padding-bottom:calc(48dvh + env(safe-area-inset-bottom))}
 .poster-stage .poster{transform-origin:top center;transition:transform .25s cubic-bezier(.22,1,.36,1),background-color .35s}
 body.studio-open.studio-compact-stage .poster .pool,
 body.studio-open.studio-compact-stage .poster .row,
-body.studio-open.studio-compact-stage .poster .samplenote{display:none!important}
+body.studio-open.studio-compact-stage .poster .samplenote,
+body.studio-open.studio-compact-stage .poster .oshi-bar{display:none!important}
 body.studio-open.studio-compact-stage .poster{padding-bottom:14px}
 
 /* ===== Poster ===== */
@@ -98,6 +99,30 @@ body.studio-open.studio-compact-stage .poster{padding-bottom:14px}
 html[data-theme="ransom"] .cat[aria-selected=true]{color:#fff}
 .samplenote{margin:0 6px 12px 2px;padding:8px 12px;background:#fff;border:3px solid var(--ink);border-radius:12px;font-size:13px;font-weight:600}
 .samplenote[hidden]{display:none}
+.oshi-bar{margin:0 6px 12px 2px;display:grid;gap:8px}
+.oshi-bar[hidden]{display:none}
+.oshi-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:640px){.oshi-teams{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.oshi-team{
+  display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:6px 10px;
+  font-family:var(--heavy);font-weight:900;font-size:13px;color:var(--ink);text-align:center;
+  background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);
+  cursor:pointer;transition:transform .12s,box-shadow .12s,background-color .18s,color .18s;
+}
+.oshi-team:hover{background:var(--cell)}
+.oshi-team[aria-selected=true]{background:var(--hi);transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+html[data-theme="ransom"] .oshi-team[aria-selected=true]{background:var(--accent);color:#fff}
+.oshi-team .tbadge{
+  flex:none;font-family:var(--font);font-size:11px;font-weight:800;padding:1px 6px;
+  border-radius:99px;border:2px solid var(--ink);background:rgba(255,255,255,.88);color:var(--ink);line-height:1.3;
+}
+.oshi-status{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:8px 12px;background:#fff;border:3px solid var(--ink);border-radius:12px;font-size:13px;font-weight:700;
+}
+.oshi-status[hidden]{display:none}
+.oshi-status.is-error{background:#fff1f2;border-color:#be123c;color:#881337}
+.oshi-status.is-loading{background:var(--cell)}
 .board{display:grid;gap:14px;margin:0 8px 0 2px}
 .tier{display:grid;grid-template-columns:78px 1fr;gap:8px;align-items:stretch;padding:8px;background:var(--tl);border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink)}
 .tlabel{position:relative;display:grid;place-items:center;min-height:76px;padding:6px;background:var(--ts);border:3px solid var(--ink);border-radius:14px}
@@ -304,6 +329,10 @@ dialog h2{margin:0 0 10px;font-family:var(--heavy);font-weight:900;font-size:17p
     </div>
 
     <div class="cats" role="tablist" aria-label="Jenis tier list" id="cats"></div>
+    <div class="oshi-bar" id="oshiBar" hidden>
+      <div class="oshi-teams" role="tablist" aria-label="Tim Oshi JKT48" id="oshiTeams"></div>
+      <div class="oshi-status" id="oshiStatus" hidden role="status" aria-live="polite"></div>
+    </div>
     <p class="samplenote" id="sampleNote" hidden></p>
     <div class="board" id="board" aria-label="Tier list"></div>
 
@@ -779,21 +808,52 @@ function sanitize(o,rec){
       items:take(t&&t.items)
     }));
   }
+  if(rec.isOshi){
+    const validTeams=Array.isArray(oshiCache.teams)?oshiCache.teams.map(t=>t.id):[];
+    const activeTeam=(typeof o.activeTeam==="string"&&validTeams.includes(o.activeTeam))?o.activeTeam:(validTeams[0]||"");
+    s.activeTeam=activeTeam;
+    s.teamPools={};
+    const rawPools=(o.teamPools&&typeof o.teamPools==="object")?o.teamPools:{};
+    for(const tid of validTeams){
+      const allowed=new Set(rec.teamItemIds[tid]||[]);
+      const prev=(Array.isArray(rawPools[tid])?rawPools[tid]:[]).filter(id=>typeof id==="string"&&allowed.has(id)&&!seen.has(id)&&seen.add(id));
+      const rest=(rec.teamItemIds[tid]||[]).filter(id=>!seen.has(id)&&seen.add(id));
+      s.teamPools[tid]=prev.concat(rest);
+    }
+    const customPool=(Array.isArray(o.pool)?o.pool:[]).filter(id=>typeof id==="string"&&rec.catalog[id]&&!rec.catalog[id].teamId&&!seen.has(id)&&seen.add(id));
+    for(const [cid] of s.custom){if(rec.catalog[cid]&&!seen.has(cid)&&seen.add(cid))customPool.push(cid)}
+    s.pool=(activeTeam&&s.teamPools[activeTeam]?s.teamPools[activeTeam].slice():[]).concat(customPool);
+    return s;
+  }
   const placed=take(o.pool);
   s.pool=placed.concat(Object.keys(rec.catalog).filter(id=>!seen.has(id)));
   return s;
 }
 
-const exportState=()=>({
-  title:state.title,subtitle:state.subtitle,fmt:state.fmt,
-  exportScale:state.exportScale,labelStyle:state.labelStyle,showTitles:state.labelStyle!=="none",
-  bgPattern:state.bgPattern,bgColor:state.bgColor,bgFit:state.bgFit,bgDim:state.bgDim,
-  tileRadius:state.tileRadius,jitter:state.jitter,useGlyphFont:state.useGlyphFont,
-  showScrews:state.showScrews,showCounts:state.showCounts,compactTiles:state.compactTiles,
-  tiers:state.tiers.map(t=>({n:t.n,c:t.c,hex:t.hex||null,items:t.items.slice()})),
-  pool:state.pool.slice(),
-  custom:state.custom.map(c=>c.slice())
-});
+const exportState=()=>{
+  const base={
+    title:state.title,subtitle:state.subtitle,fmt:state.fmt,
+    exportScale:state.exportScale,labelStyle:state.labelStyle,showTitles:state.labelStyle!=="none",
+    bgPattern:state.bgPattern,bgColor:state.bgColor,bgFit:state.bgFit,bgDim:state.bgDim,
+    tileRadius:state.tileRadius,jitter:state.jitter,useGlyphFont:state.useGlyphFont,
+    showScrews:state.showScrews,showCounts:state.showCounts,compactTiles:state.compactTiles,
+    tiers:state.tiers.map(t=>({n:t.n,c:t.c,hex:t.hex||null,items:t.items.slice()})),
+    pool:state.pool.slice(),
+    custom:state.custom.map(c=>c.slice())
+  };
+  if(catId==="oshi"&&state){
+    base.activeTeam=state.activeTeam||"";
+    const tp={};
+    if(state.teamPools&&typeof state.teamPools==="object"){
+      for(const [k,v] of Object.entries(state.teamPools))if(Array.isArray(v))tp[k]=v.slice();
+    }
+    if(base.activeTeam){
+      tp[base.activeTeam]=state.pool.filter(id=>catalog[id]&&catalog[id].teamId===base.activeTeam);
+    }
+    base.teamPools=tp;
+  }
+  return base;
+};
 
 function pushHistory(){
   if(!state)return;
@@ -811,7 +871,11 @@ async function restoreSnapshot(snapStr){
   theme=snap.theme||theme;
   const targetCat=snap.catId||catId;
   const rec=await ensureCat(targetCat);
-  resetCatalog(rec);
+  if(rec.isOshi){
+    for(const k of Object.keys(rec.catalog))if(!rec.catalog[k].teamId)delete rec.catalog[k];
+  }else{
+    resetCatalog(rec);
+  }
   rec.state=sanitize(snap.state,rec);
   useCat(rec);
   save();
@@ -838,7 +902,7 @@ function save(){
   try{localStorage.setItem(STORE,JSON.stringify(savedRaw))}catch{}
 }
 
-/* ---------- Manifest Loader (items/, setlist/, oshi/) ---------- */
+/* ---------- Manifest Loader (items/, setlist/) ---------- */
 async function loadManifest(folder){
   try{
     const r=await fetch(folder+"/manifest.json",{cache:"no-cache"}); if(!r.ok)return null;
@@ -860,7 +924,272 @@ async function loadManifest(folder){
     return out.length?out:null;
   }catch{return null}
 }
+
+/* ---------- Multi-Team Oshi Manifest Loader (oshi/) ---------- */
+const OSHI_ROOT_PATH="oshi/manifest.json";
+const oshiCache={
+  rootPromise:null,
+  teams:null,
+  rootError:null,
+  teamPromises:new Map(),
+  teamData:new Map(),
+  imgPromises:new Map()
+};
+let oshiReqToken=0;
+
+function loadOshiImage(imageUrl){
+  if(!imageUrl)return Promise.resolve(null);
+  if(oshiCache.imgPromises.has(imageUrl))return oshiCache.imgPromises.get(imageUrl);
+  const p=new Promise(res=>{
+    const i=new Image();
+    i.onload=()=>{
+      try{
+        const s=Math.min(i.naturalWidth,i.naturalHeight);
+        if(!s){res(null);return}
+        const k=document.createElement("canvas");k.width=k.height=256;
+        k.getContext("2d").drawImage(i,(i.naturalWidth-s)/2,(i.naturalHeight-s)/2,s,s,0,0,256,256);
+        res(k);
+      }catch{res(null)}
+    };
+    i.onerror=()=>{oshiCache.imgPromises.delete(imageUrl);res(null)};
+    i.src=imageUrl;
+  });
+  oshiCache.imgPromises.set(imageUrl,p);
+  return p;
+}
+
+async function loadOshiRootManifest(forceReload=false){
+  if(!forceReload&&oshiCache.teams)return{ok:true,teams:oshiCache.teams,error:null};
+  if(!forceReload&&oshiCache.rootPromise)return oshiCache.rootPromise;
+  const p=(async()=>{
+    try{
+      const rootUrl=new URL(OSHI_ROOT_PATH,window.location.href).href;
+      const rootOrigin=new URL(rootUrl).origin;
+      const r=await fetch(rootUrl,{cache:"no-cache"});
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      const j=await r.json();
+      if(!j||typeof j!=="object"||!Array.isArray(j.teams)||!j.teams.length)throw new Error("Invalid Oshi root manifest");
+      const seen=new Set(), teams=[];
+      for(const raw of j.teams){
+        if(!raw||typeof raw!=="object")continue;
+        const tid=typeof raw.id==="string"?raw.id.trim():"";
+        const title=typeof raw.title==="string"?raw.title.trim():"";
+        const manifest=typeof raw.manifest==="string"?raw.manifest.trim():"";
+        if(!tid||!/^[a-zA-Z0-9_-]{1,32}$/.test(tid)||!title||!manifest)continue;
+        if(seen.has(tid))continue;
+        let manifestUrl="";
+        try{
+          const u=new URL(manifest,rootUrl);
+          if(u.origin!==rootOrigin)continue;
+          manifestUrl=u.href;
+        }catch{continue}
+        seen.add(tid);
+        teams.push({id:tid,title:title.slice(0,40),manifest,manifestUrl});
+      }
+      if(!teams.length)throw new Error("No valid teams in Oshi manifest");
+      oshiCache.teams=teams;
+      oshiCache.rootError=null;
+      return{ok:true,teams,error:null};
+    }catch(err){
+      oshiCache.rootError=(err&&err.message)||"Failed to load";
+      return{ok:false,teams:[],error:oshiCache.rootError};
+    }finally{
+      oshiCache.rootPromise=null;
+    }
+  })();
+  oshiCache.rootPromise=p;
+  return p;
+}
+
+async function loadOshiTeamManifest(team,rec,forceReload=false){
+  if(!team)return{ok:false,items:[],error:"Unknown team"};
+  if(!forceReload&&oshiCache.teamData.has(team.id)&&oshiCache.teamData.get(team.id).ok){
+    const cached=oshiCache.teamData.get(team.id);
+    registerOshiTeamItems(rec,team.id,cached.items);
+    return cached;
+  }
+  if(!forceReload&&oshiCache.teamPromises.has(team.id))return oshiCache.teamPromises.get(team.id);
+  const p=(async()=>{
+    try{
+      const r=await fetch(team.manifestUrl,{cache:"no-cache"});
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      const j=await r.json();
+      if(!j||typeof j!=="object"||!Array.isArray(j.items))throw new Error("Invalid team manifest");
+      const teamOrigin=new URL(team.manifestUrl).origin;
+      const seen=new Set(), parsed=[];
+      for(const t of j.items.slice(0,120)){
+        if(!t||typeof t!=="object")continue;
+        const rawId=typeof t.id==="string"?t.id.trim():"";
+        const title=typeof t.title==="string"?t.title.trim():"";
+        if(!rawId||!/^[\w.-]{1,48}$/.test(rawId)||!title)continue;
+        const hasPrefix=rawId.toLowerCase().startsWith(team.id.toLowerCase()+"-");
+        const uid="m_"+(hasPrefix?rawId:`${team.id}-${rawId}`);
+        if(seen.has(uid))continue;
+        seen.add(uid);
+        let imgUrl=null;
+        if(typeof t.file==="string"&&t.file.trim()){
+          try{
+            const u=new URL(t.file.trim(),team.manifestUrl);
+            if(u.origin===teamOrigin&&/\.(png|jpe?g|webp|avif|gif)(\?.*)?$/i.test(u.pathname)){
+              imgUrl=u.href;
+            }
+          }catch{}
+        }
+        parsed.push({id:uid,title:title.slice(0,60),imgUrl});
+      }
+      const resolved=await Promise.all(parsed.map(async entry=>{
+        const c=entry.imgUrl?await loadOshiImage(entry.imgUrl):null;
+        return{id:entry.id,title:entry.title,c,imgUrl:entry.imgUrl};
+      }));
+      registerOshiTeamItems(rec,team.id,resolved);
+      const result={ok:true,items:resolved,error:null};
+      oshiCache.teamData.set(team.id,result);
+      return result;
+    }catch(err){
+      const result={ok:false,items:[],error:(err&&err.message)||"Failed to load team"};
+      oshiCache.teamData.set(team.id,result);
+      return result;
+    }finally{
+      oshiCache.teamPromises.delete(team.id);
+    }
+  })();
+  oshiCache.teamPromises.set(team.id,p);
+  return p;
+}
+
+function registerOshiTeamItems(rec,teamId,items){
+  if(!rec)return;
+  rec.teamItemIds[teamId]=items.map(it=>it.id);
+  for(const it of items){
+    const extra=it.c?{img:it.c,src:it.c.toDataURL("image/jpeg",.85),teamId}:{teamId};
+    addCatalog(rec,it.id,it.title,extra);
+  }
+}
+
+function syncOshiPoolForTeam(rec,targetTeamId){
+  if(!rec||!rec.state)return;
+  const s=rec.state;
+  const placed=new Set(s.tiers.flatMap(t=>t.items));
+  if(!s.teamPools||typeof s.teamPools!=="object")s.teamPools={};
+  if(s.activeTeam){
+    const prevAllowed=new Set(rec.teamItemIds[s.activeTeam]||[]);
+    const curTeamPool=s.pool.filter(id=>prevAllowed.has(id)&&!placed.has(id));
+    const existingSaved=Array.isArray(s.teamPools[s.activeTeam])?s.teamPools[s.activeTeam]:[];
+    const mergedPrev=[];
+    const seenPrev=new Set();
+    for(const id of [...curTeamPool,...existingSaved]){
+      if(prevAllowed.has(id)&&!placed.has(id)&&!seenPrev.has(id)&&seenPrev.add(id))mergedPrev.push(id);
+    }
+    s.teamPools[s.activeTeam]=mergedPrev;
+  }
+  const customUnplaced=s.pool.filter(id=>rec.catalog[id]&&!rec.catalog[id].teamId&&!placed.has(id));
+  const targetItems=rec.teamItemIds[targetTeamId]||[];
+  const targetSet=new Set(targetItems);
+  const prevTarget=Array.isArray(s.teamPools[targetTeamId])?s.teamPools[targetTeamId]:[];
+  const nextTeamPool=[];
+  const seenNext=new Set();
+  for(const id of [...prevTarget,...targetItems]){
+    if(targetSet.has(id)&&!placed.has(id)&&!seenNext.has(id)&&seenNext.add(id))nextTeamPool.push(id);
+  }
+  s.teamPools[targetTeamId]=nextTeamPool;
+  s.activeTeam=targetTeamId;
+  s.pool=nextTeamPool.concat(customUnplaced);
+}
+
+async function switchOshiTeam(teamId,forceReload=false){
+  const rec=cats.oshi;
+  if(!rec||!rec.state)return;
+  const tok=++oshiReqToken;
+  selId=null;
+  syncOshiPoolForTeam(rec,teamId);
+  rec.teamLoading=true;
+  rec.teamError=null;
+  if(catId==="oshi")render();
+  const team=(oshiCache.teams||[]).find(t=>t.id===teamId);
+  if(!team){
+    rec.teamLoading=false;
+    rec.teamError=lang==="en"?"Team not found in manifest":"Tim tidak ditemukan di manifest";
+    if(catId==="oshi")render();
+    return;
+  }
+  const res=await loadOshiTeamManifest(team,rec,forceReload);
+  if(tok!==oshiReqToken||rec.state.activeTeam!==teamId)return;
+  rec.teamLoading=false;
+  if(!res.ok){
+    rec.teamError=res.error||"Load error";
+    syncOshiPoolForTeam(rec,teamId);
+    save();
+    if(catId==="oshi")render();
+    return;
+  }
+  rec.teamError=null;
+  syncOshiPoolForTeam(rec,teamId);
+  save();
+  if(catId==="oshi")render();
+}
+
+async function ensureOshiCat(forceRootReload=false){
+  if(cats.oshi&&!forceRootReload)return cats.oshi;
+  const rec=cats.oshi||{
+    id:"oshi",isOshi:true,usingSamples:false,origUsingSamples:false,defaultTitles:true,
+    catalog:{},sampleIds:[],base:[],origBase:[],teamItemIds:{},state:null,
+    rootLoading:true,rootError:null,teamLoading:false,teamError:null
+  };
+  cats.oshi=rec;
+  rec.rootLoading=true;
+  rec.rootError=null;
+  const rootRes=await loadOshiRootManifest(forceRootReload);
+  rec.rootLoading=false;
+  if(!rootRes.ok){
+    rec.rootError=rootRes.error||"Manifest unavailable";
+    if(!rec.state)rec.state=sanitize(savedRaw.states.oshi,rec);
+    return rec;
+  }
+  const savedOshi=savedRaw.states.oshi;
+  const teams=rootRes.teams;
+  const validTeamIds=new Set(teams.map(t=>t.id));
+  const activeTeam=(savedOshi&&typeof savedOshi.activeTeam==="string"&&validTeamIds.has(savedOshi.activeTeam))
+    ?savedOshi.activeTeam:teams[0].id;
+  // Determine any additional teams referenced in saved tiers/teamPools so placed members restore cleanly
+  const neededTeamIds=new Set([activeTeam]);
+  if(savedOshi&&typeof savedOshi==="object"){
+    const refIds=[
+      ...(Array.isArray(savedOshi.tiers)?savedOshi.tiers.flatMap(t=>Array.isArray(t?.items)?t.items:[]):[]),
+      ...(savedOshi.teamPools&&typeof savedOshi.teamPools==="object"?Object.keys(savedOshi.teamPools):[])
+    ];
+    for(const val of refIds){
+      if(typeof val!=="string")continue;
+      if(validTeamIds.has(val))neededTeamIds.add(val);
+      for(const tid of validTeamIds){
+        if(val.startsWith("m_"+tid+"-"))neededTeamIds.add(tid);
+      }
+    }
+  }
+  const initialTeams=teams.filter(t=>neededTeamIds.has(t.id));
+  await Promise.allSettled(initialTeams.map(t=>loadOshiTeamManifest(t,rec,forceRootReload)));
+  const activeRes=oshiCache.teamData.get(activeTeam);
+  rec.teamError=activeRes&&!activeRes.ok?(activeRes.error||"Load error"):null;
+  rec.state=sanitize(savedOshi,rec);
+  // Warm-cache remaining teams in background without blocking initial render
+  const remainingTeams=teams.filter(t=>!neededTeamIds.has(t.id));
+  if(remainingTeams.length){
+    Promise.allSettled(remainingTeams.map(t=>loadOshiTeamManifest(t,rec,false))).then(()=>{
+      if(catId==="oshi"&&rec.state){
+        for(const t of remainingTeams){
+          if(!Array.isArray(rec.state.teamPools[t.id])&&rec.teamItemIds[t.id]){
+            const placed=new Set(rec.state.tiers.flatMap(tr=>tr.items));
+            rec.state.teamPools[t.id]=rec.teamItemIds[t.id].filter(id=>!placed.has(id));
+          }
+        }
+        render();
+      }
+    });
+  }
+  return rec;
+}
+
 async function ensureCat(id){
+  if(id==="oshi")return ensureOshiCat();
   if(cats[id])return cats[id];
   const def=CATS.find(c=>c.id===id), items=await loadManifest(def.folder);
   const rec={id,usingSamples:!items,origUsingSamples:!items,defaultTitles:true,catalog:{},sampleIds:[],base:null,origBase:null,state:null};
@@ -1026,11 +1355,88 @@ function render(){
   document.documentElement.style.setProperty("--cs0",CATC[theme][0][0]);
 
   const rec=cats[catId], def=CATS.find(c=>c.id===catId), note=$("sampleNote");
-  note.hidden=!rec.usingSamples;
-  if(rec.usingSamples){
-    note.textContent=lang==="en"
-      ?`Sample ${def.label} items loaded (add manifest.json in ${def.folder}/ or use + Item / + Bulk add).`
-      :`Daftar ${def.label} belum diunggah, jadi ini item contoh. Taruh manifest.json di folder ${def.folder}/ atau gunakan + Item / + Banyak item.`;
+  const oshiBar=$("oshiBar"), oshiTeamsEl=$("oshiTeams"), oshiStatusEl=$("oshiStatus");
+  if(catId==="oshi"){
+    note.hidden=true;
+    oshiBar.hidden=false;
+    oshiTeamsEl.replaceChildren();
+    oshiStatusEl.className="oshi-status";
+    oshiStatusEl.replaceChildren();
+    const teams=oshiCache.teams||[];
+    if(teams.length){
+      oshiTeamsEl.hidden=false;
+      for(const tm of teams){
+        const tb=document.createElement("button");
+        tb.type="button"; tb.className="oshi-team"; tb.setAttribute("role","tab");
+        const isSel=state.activeTeam===tm.id;
+        tb.setAttribute("aria-selected",String(isSel));
+        tb.dataset.team=tm.id;
+        const lab=document.createElement("span");
+        lab.textContent=tm.title;
+        tb.appendChild(lab);
+        const tIds=rec.teamItemIds[tm.id];
+        if(Array.isArray(tIds)){
+          const bd=document.createElement("span");
+          bd.className="tbadge";
+          bd.textContent=String(tIds.length);
+          tb.appendChild(bd);
+        }
+        tb.onclick=()=>{if(state.activeTeam!==tm.id||rec.teamError)switchOshiTeam(tm.id,!!rec.teamError)};
+        oshiTeamsEl.appendChild(tb);
+      }
+    }else{
+      oshiTeamsEl.hidden=true;
+    }
+    if(rec.rootLoading){
+      oshiStatusEl.hidden=false;
+      oshiStatusEl.classList.add("is-loading");
+      oshiStatusEl.textContent=lang==="en"?"Loading JKT48 Oshi teams…":"Memuat daftar tim Oshi JKT48…";
+    }else if(rec.rootError){
+      oshiStatusEl.hidden=false;
+      oshiStatusEl.classList.add("is-error");
+      const msg=document.createElement("span");
+      msg.textContent=lang==="en"
+        ?"Oshi manifest (oshi/manifest.json) is unavailable. Single & Setlist remain unaffected."
+        :"Manifest Oshi (oshi/manifest.json) tidak tersedia. Kategori Single & Setlist tetap berjalan normal.";
+      const retry=document.createElement("button");
+      retry.type="button"; retry.className="mini-btn";
+      retry.textContent=lang==="en"?"Retry":"Coba lagi";
+      retry.onclick=async()=>{await ensureOshiCat(true);if(catId==="oshi"){useCat(cats.oshi);save();render()}};
+      oshiStatusEl.append(msg,retry);
+    }else if(rec.teamLoading){
+      const curTeam=teams.find(t=>t.id===state.activeTeam);
+      const tName=curTeam?curTeam.title:(state.activeTeam||"");
+      oshiStatusEl.hidden=false;
+      oshiStatusEl.classList.add("is-loading");
+      oshiStatusEl.textContent=lang==="en"?`Loading ${tName} members…`:`Memuat anggota ${tName}…`;
+    }else if(rec.teamError){
+      const curTeam=teams.find(t=>t.id===state.activeTeam);
+      const tName=curTeam?curTeam.title:(state.activeTeam||"");
+      oshiStatusEl.hidden=false;
+      oshiStatusEl.classList.add("is-error");
+      const msg=document.createElement("span");
+      msg.textContent=lang==="en"?`Failed to load manifest for ${tName}.`:`Gagal memuat manifest untuk ${tName}.`;
+      const retry=document.createElement("button");
+      retry.type="button"; retry.className="mini-btn";
+      retry.textContent=lang==="en"?"Retry":"Coba lagi";
+      retry.onclick=()=>switchOshiTeam(state.activeTeam,true);
+      oshiStatusEl.append(msg,retry);
+    }else if(state.activeTeam&&Array.isArray(rec.teamItemIds[state.activeTeam])&&rec.teamItemIds[state.activeTeam].length===0){
+      const curTeam=teams.find(t=>t.id===state.activeTeam);
+      const tName=curTeam?curTeam.title:state.activeTeam;
+      oshiStatusEl.hidden=false;
+      oshiStatusEl.textContent=lang==="en"?`No members listed in ${tName} yet.`:`Belum ada anggota di ${tName}.`;
+    }else{
+      oshiStatusEl.hidden=true;
+    }
+  }else{
+    oshiBar.hidden=true;
+    note.hidden=!rec.usingSamples;
+    if(rec.usingSamples){
+      note.textContent=lang==="en"
+        ?`Sample ${def.label} items loaded (add manifest.json in ${def.folder}/ or use + Item / + Bulk add).`
+        :`Daftar ${def.label} belum diunggah, jadi ini item contoh. Taruh manifest.json di folder ${def.folder}/ atau gunakan + Item / + Banyak item.`;
+    }
   }
 
   // Hero plate
@@ -1108,12 +1514,51 @@ function drawHero(){
 }
 
 const zoneList=z=>z==="pool"?state.pool:(state.tiers.find(t=>t.id===z)||{}).items;
+function returnItemsToPool(ids){
+  if(catId!=="oshi"||!state.teamPools){
+    for(const id of ids)if(!state.pool.includes(id))state.pool.push(id);
+    return;
+  }
+  for(const id of ids){
+    const it=catalog[id];
+    const tid=it&&it.teamId;
+    if(!tid||tid===state.activeTeam){
+      if(!state.pool.includes(id))state.pool.push(id);
+      if(tid){
+        if(!Array.isArray(state.teamPools[tid]))state.teamPools[tid]=[];
+        if(!state.teamPools[tid].includes(id))state.teamPools[tid].push(id);
+      }
+    }else{
+      if(!Array.isArray(state.teamPools[tid]))state.teamPools[tid]=[];
+      if(!state.teamPools[tid].includes(id))state.teamPools[tid].push(id);
+    }
+  }
+}
 function moveItem(id,zone,index){
   pushHistory();
   for(const l of [state.pool,...state.tiers.map(t=>t.items)]){const i=l.indexOf(id);if(i>=0)l.splice(i,1)}
+  if(catId==="oshi"&&state.teamPools){
+    for(const tp of Object.values(state.teamPools)){
+      if(Array.isArray(tp)){const idx=tp.indexOf(id);if(idx>=0)tp.splice(idx,1)}
+    }
+  }
+  if(zone==="pool"&&catId==="oshi"){
+    const it=catalog[id];
+    const tid=it&&it.teamId;
+    if(tid&&tid!==state.activeTeam){
+      if(!Array.isArray(state.teamPools[tid]))state.teamPools[tid]=[];
+      state.teamPools[tid].push(id);
+      save();
+      return;
+    }
+  }
   const list=zoneList(zone)||state.pool;
   if(index==null||index>list.length)index=list.length;
-  list.splice(index,0,id); save();
+  list.splice(index,0,id);
+  if(catId==="oshi"&&state.activeTeam&&state.teamPools){
+    state.teamPools[state.activeTeam]=state.pool.filter(x=>catalog[x]&&catalog[x].teamId===state.activeTeam);
+  }
+  save();
 }
 
 /* ---------- Pointer & Touch Dragging ---------- */
@@ -1260,13 +1705,13 @@ $("tDup").onclick=()=>{
 $("tClearItems").onclick=()=>{
   const t=state.tiers.find(x=>x.id===editingTier); if(!t||!t.items.length)return;
   pushHistory();
-  state.pool.push(...t.items); t.items=[];
+  returnItemsToPool(t.items); t.items=[];
   save(); $("dTier").close(); render();
 };
 $("tDelete").onclick=()=>{
   const i=state.tiers.findIndex(x=>x.id===editingTier); if(i<0)return;
   pushHistory();
-  state.pool.push(...state.tiers[i].items); state.tiers.splice(i,1);
+  returnItemsToPool(state.tiers[i].items); state.tiers.splice(i,1);
   state.tiers.forEach((t,k)=>t.id="t"+(k+1)); save(); $("dTier").close(); render();
 };
 $("addTier").onclick=()=>{
@@ -1531,12 +1976,15 @@ $("poolSearch").addEventListener("input",e=>{poolFilter=e.target.value;render()}
 $("sortPoolAZ").onclick=()=>{
   pushHistory();
   state.pool.sort((a,b)=>(catalog[a]?.title||"").localeCompare(catalog[b]?.title||""));
+  if(catId==="oshi"&&state.activeTeam&&state.teamPools){
+    state.teamPools[state.activeTeam]=state.pool.filter(x=>catalog[x]&&catalog[x].teamId===state.activeTeam);
+  }
   save(); render();
 };
 $("clearAllTiers").onclick=()=>{
   if(!state.tiers.some(t=>t.items.length))return;
   pushHistory();
-  for(const t of state.tiers){state.pool.push(...t.items);t.items=[]}
+  for(const t of state.tiers){returnItemsToPool(t.items);t.items=[]}
   save(); render();
 };
 
@@ -1578,10 +2026,16 @@ $("reset").onclick=()=>{
   if(!confirm(lang==="en"?"Reset tiers and items for this list?":"Atur ulang tier dan item untuk daftar ini?"))return;
   pushHistory();
   const rec=cats[catId]; selId=null;
-  rec.base=rec.origBase.slice();
-  rec.usingSamples=rec.origUsingSamples;
-  resetCatalog(rec);
-  rec.state=sanitize(null,rec);
+  if(rec.isOshi){
+    const keepTeam=state.activeTeam;
+    for(const k of Object.keys(rec.catalog))if(!rec.catalog[k].teamId)delete rec.catalog[k];
+    rec.state=sanitize({activeTeam:keepTeam},rec);
+  }else{
+    rec.base=rec.origBase.slice();
+    rec.usingSamples=rec.origUsingSamples;
+    resetCatalog(rec);
+    rec.state=sanitize(null,rec);
+  }
   useCat(rec);
   delete savedRaw.states[catId]; save(); render(); toast(lang==="en"?"Reset complete":"Sudah diatur ulang");
 };
