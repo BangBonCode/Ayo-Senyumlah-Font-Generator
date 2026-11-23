@@ -1,0 +1,69 @@
+{
+  "items": [
+    {
+      "id": "love-001",
+      "title": "Anindya",
+      "file": "1.jpg"
+    },
+    {
+      "id": "love-002",
+      "title": "Lia",
+      "file": "2.jpg"
+    },
+    {
+      "id": "love-003",
+      "title": "Lana",
+      "file": "3.jpg"
+    },
+    {
+      "id": "love-004",
+      "title": "Elin",
+      "file": "4.jpg"
+    },
+    {
+      "id": "love-005",
+      "title": "Cynthia",
+      "file": "5.jpg"
+    },
+    {
+      "id": "love-006",
+      "title": "Fiony",
+      "file": "6.jpg"
+    },
+    {
+      "id": "love-007",
+      "title": "Fritzy",
+      "file": "7.jpg"
+    },
+    {
+      "id": "love-008",
+      "title": "Gracie",
+      "file": "8.jpg"
+    },
+    {
+      "id": "love-009",
+      "title": "Lily",
+      "file": "9.jpg"
+    },
+    {
+      "id": "love-010",
+      "title": "Indah",
+      "file": "10.jpg"
+    },
+    {
+      "id": "love-011",
+      "title": "Trisha",
+      "file": "11.jpg"
+    },
+    {
+      "id": "love-012",
+      "title": "Michie",
+      "file": "12.jpg"
+    },
+    {
+      "id": "love-013",
+      "title": "Nayla",
+      "file": "13.jpg"
+    }
+  ]
+}
