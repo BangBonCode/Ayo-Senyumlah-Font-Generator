@@ -5,6 +5,24 @@
       "title": "Team Love",
       "manifest": "love/manifest.json",
       "basePath": "love/"
+    },
+    {
+      "id": "dream",
+      "title": "Team Dream",
+      "manifest": "dream/manifest.json",
+      "basePath": "dream/"
+    },
+    {
+      "id": "passion",
+      "title": "Team Passion",
+      "manifest": "passion/manifest.json",
+      "basePath": "passion/"
+    },
+    {
+      "id": "trainee",
+      "title": "Trainee",
+      "manifest": "trainee/manifest.json",
+      "basePath": "trainee/"
     }
   ]
 }
