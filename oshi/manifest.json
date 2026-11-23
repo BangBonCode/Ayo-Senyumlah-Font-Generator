@@ -1,0 +1,10 @@
+{
+  "teams": [
+    {
+      "id": "love",
+      "name": "Team Love",
+      "manifest": "oshi/love/manifest.json",
+      "basePath": "oshi/love/"
+    }
+  ]
+}
