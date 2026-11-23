@@ -1,0 +1,94 @@
+{
+  "items": [
+    {
+      "id": "trainee-001",
+      "title": "Fera",
+      "file": "1.jpg"
+    },
+    {
+      "id": "trainee-002",
+      "title": "Virgi",
+      "file": "2.jpg"
+    },
+    {
+      "id": "trainee-003",
+      "title": "Rilly",
+      "file": "3.jpg"
+    },
+    {
+      "id": "trainee-004",
+      "title": "Carissa",
+      "file": "4.jpg"
+    },
+    {
+      "id": "trainee-005",
+      "title": "Bella",
+      "file": "5.jpg"
+    },
+    {
+      "id": "trainee-006",
+      "title": "Fahira",
+      "file": "6.jpg"
+    },
+    {
+      "id": "trainee-007",
+      "title": "Rara",
+      "file": "7.jpg"
+    },
+    {
+      "id": "trainee-008",
+      "title": "Gia",
+      "file": "8.jpg"
+    },
+    {
+      "id": "trainee-009",
+      "title": "Heidi",
+      "file": "9.jpg"
+    },
+    {
+      "id": "trainee-010",
+      "title": "Maira",
+      "file": "10.jpg"
+    },
+    {
+      "id": "trainee-011",
+      "title": "Ekin",
+      "file": "11.jpg"
+    },
+    {
+      "id": "trainee-012",
+      "title": "Jemima",
+      "file": "12.jpg"
+    },
+    {
+      "id": "trainee-013",
+      "title": "Maxine",
+      "file": "13.jpg"
+    },
+    {
+      "id": "trainee-014",
+      "title": "Mikaela",
+      "file": "14.jpg"
+    },
+    {
+      "id": "trainee-015",
+      "title": "Intan",
+      "file": "15.jpg"
+    },
+    {
+      "id": "trainee-016",
+      "title": "Jazzy",
+      "file": "16.jpg"
+    },
+    {
+      "id": "trainee-017",
+      "title": "Ralyne",
+      "file": "17.jpg"
+    },
+    {
+      "id": "trainee-018",
+      "title": "Sona",
+      "file": "18.jpg"
+    }
+  ]
+}
