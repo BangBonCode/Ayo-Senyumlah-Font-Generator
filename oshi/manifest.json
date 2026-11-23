@@ -2,7 +2,7 @@
   "teams": [
     {
       "id": "love",
-      "name": "Team Love",
+      "title": "Team Love",
       "manifest": "oshi/love/manifest.json",
       "basePath": "oshi/love/"
     }
