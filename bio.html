@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@ent_stuff — One Stop Entertainment</title>
+  <meta name="description" content="Official hub & interactive web projects by @ent_stuff — One Stop Entertainment." />
+  <style>
+    :root {
+      /* Theme 1: Paper (Light Mode) */
+      --bg-canvas: #f5f1e8;
+      --bg-dot: #d6cebf;
+      --surface-card: rgba(255, 253, 248, 0.86);
+      --surface-solid: #fffdf8;
+      --surface-subtle: #efe9dc;
+      --ink-primary: #18181b;
+      --ink-secondary: #52525b;
+      --border-color: #18181b;
+      --accent-pink: #ff2a7f;
+      --accent-pink-soft: #ffe2ee;
+      --accent-yellow: #ffd60a;
+      --accent-cyan: #00bbf9;
+      --accent-mint: #06d6a0;
+      --shadow-hard: 4px 4px 0px #18181b;
+      --shadow-hard-sm: 2.5px 2.5px 0px #18181b;
+      --shadow-hover: 6px 6px 0px #ff2a7f;
+      --tape-bg: rgba(255, 214, 10, 0.72);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    [data-theme="pink-ransom"] {
+      /* Theme 2: Pink Ransom (Dark Mode) */
+      --bg-canvas: #120c14;
+      --bg-dot: rgba(255, 59, 139, 0.22);
+      --surface-card: rgba(29, 19, 33, 0.82);
+      --surface-solid: #1f1424;
+      --surface-subtle: #2b1c31;
+      --ink-primary: #fdf7fa;
+      --ink-secondary: #c7b2c1;
+      --border-color: #ff3b8b;
+      --accent-pink: #ff3b8b;
+      --accent-pink-soft: rgba(255, 59, 139, 0.18);
+      --accent-yellow: #ffd60a;
+      --accent-cyan: #38bdf8;
+      --accent-mint: #2dd4bf;
+      --shadow-hard: 4px 4px 0px #ff3b8b;
+      --shadow-hard-sm: 2.5px 2.5px 0px #ff3b8b;
+      --shadow-hover: 6px 6px 0px #ffd60a;
+      --tape-bg: rgba(255, 59, 139, 0.36);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(var(--bg-dot) 1.15px, transparent 1.15px);
+      background-size: 18px 18px;
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Top Control Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      background: var(--surface-solid);
+      border: 2px solid var(--border-color);
+      border-radius: 999px;
+      box-shadow: var(--shadow-hard-sm);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-mint);
+      border: 1.5px solid var(--ink-primary);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: var(--surface-solid);
+      color: var(--ink-primary);
+      border: 2px solid var(--border-color);
+      border-radius: 999px;
+      box-shadow: var(--shadow-hard-sm);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.2s ease;
+    }
+
+    .ctrl-btn:hover {
+      transform: translate(-1.5px, -1.5px);
+      box-shadow: var(--shadow-hard);
+    }
+
+    .ctrl-btn:active {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 1px 1px 0px var(--border-color);
+    }
+
+    /* Glassmorphic Neo-Brutalist Profile Card */
+    .profile-card {
+      position: relative;
+      background: var(--surface-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2.5px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-hard);
+      padding: 28px 22px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Decorative Paper Tape */
+    .tape {
+      position: absolute;
+      top: -11px;
+      width: 78px;
+      height: 22px;
+      background: var(--tape-bg);
+      border: 1.5px solid var(--border-color);
+      pointer-events: none;
+    }
+
+    .tape-left {
+      left: 24px;
+      transform: rotate(-4deg);
+    }
+
+    .tape-right {
+      right: 24px;
+      transform: rotate(3.5deg);
+    }
+
+    /* Sticker Avatar Emblem */
+    .sticker-wrap {
+      position: relative;
+      width: 108px;
+      height: 108px;
+      display: grid;
+      place-items: center;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sticker-wrap:hover {
+      transform: rotate(-3deg) scale(1.04);
+    }
+
+    .sticker-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(3px 4px 0px rgba(0, 0, 0, 0.28));
+    }
+
+    .sticker-badge {
+      position: absolute;
+      bottom: -2px;
+      right: -8px;
+      background: var(--accent-yellow);
+      color: #18181b;
+      border: 2px solid #18181b;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      transform: rotate(-6deg);
+      box-shadow: 2px 2px 0px #18181b;
+    }
+
+    /* Ransom-Cut Handle Title */
+    .ransom-title {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .cut-char {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 34px;
+      padding: 0 6px;
+      font-family: var(--font-mono);
+      font-weight: 900;
+      font-size: 1.15rem;
+      border: 2px solid #18181b;
+      box-shadow: 2px 2px 0px #18181b;
+      transition: transform 0.16s ease;
+      user-select: none;
+    }
+
+    .ransom-title:hover .cut-char {
+      transform: rotate(0deg) translateY(-1px) !important;
+    }
+
+    .c-pink { background: #ff2a7f; color: #ffffff; transform: rotate(-3deg); }
+    .c-paper { background: #fffdf8; color: #18181b; transform: rotate(2deg); }
+    .c-yellow { background: #ffd60a; color: #18181b; transform: rotate(-2deg); }
+    .c-cyan { background: #00bbf9; color: #18181b; transform: rotate(2.5deg); }
+    .c-dark { background: #18181b; color: #ffd60a; transform: rotate(-1.5deg); }
+
+    .subtitle {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-pink);
+    }
+
+    .bio-desc {
+      max-width: 480px;
+      font-size: 0.94rem;
+      color: var(--ink-secondary);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .topic-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--ink-primary);
+      border: 1.5px solid var(--border-color);
+    }
+
+    /* Horizontal Social Links Row */
+    .social-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 440px) {
+      .social-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .social-btn {
+      appearance: none;
+      text-decoration: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 10px;
+      background: var(--surface-solid);
+      color: var(--ink-primary);
+      border: 2.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-hard-sm);
+      font-weight: 700;
+      font-size: 0.86rem;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .social-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: var(--shadow-hover);
+      background: var(--accent-pink-soft);
+    }
+
+    .social-btn:active {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 1px 1px 0px var(--border-color);
+    }
+
+    .social-btn svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    /* Section Header */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .section-pill {
+      display: inline-block;
+      background: var(--accent-yellow);
+      color: #18181b;
+      border: 2px solid #18181b;
+      box-shadow: 3px 3px 0px #18181b;
+      padding: 4px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      transform: rotate(-1deg);
+    }
+
+    .section-note {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Project Cards */
+    .projects-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .project-card {
+      background: var(--surface-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2.5px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-hard);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .project-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .project-preview {
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    /* Mini Visual Specimen inside Card 1 */
+    .mini-specimen {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .mini-tile {
+      font-family: var(--font-mono);
+      font-weight: 900;
+      font-size: 0.82rem;
+      padding: 2px 6px;
+      border: 1.5px solid #18181b;
+      box-shadow: 1.5px 1.5px 0px #18181b;
+    }
+
+    /* Mini Tier Bars inside Card 2 */
+    .mini-tiers {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 100%;
+      max-width: 210px;
+    }
+
+    .tier-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tier-rank {
+      width: 22px;
+      height: 18px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 900;
+      color: #18181b;
+      border: 1.5px solid #18181b;
+    }
+
+    .tier-bar {
+      flex: 1;
+      height: 18px;
+      background: var(--surface-solid);
+      border: 1.5px solid var(--border-color);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tier-bar::after {
+      content: "";
+      position: absolute;
+      inset: 3px auto 3px 4px;
+      width: var(--fill, 70%);
+      background: var(--bar-color, var(--accent-pink));
+      border-radius: 2px;
+    }
+
+    .badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .pill-badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1.5px solid #18181b;
+      background: #fffdf8;
+      color: #18181b;
+    }
+
+    .pill-badge.pink {
+      background: var(--accent-pink);
+      color: #ffffff;
+    }
+
+    .pill-badge.cyan {
+      background: var(--accent-cyan);
+      color: #18181b;
+    }
+
+    .project-body h2 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .project-body p {
+      font-size: 0.89rem;
+      color: var(--ink-secondary);
+    }
+
+    .project-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      background: var(--accent-pink);
+      color: #ffffff;
+      border: 2px solid #18181b;
+      border-radius: 10px;
+      box-shadow: 3px 3px 0px #18181b;
+      font-weight: 800;
+      font-size: 0.85rem;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translate(-1.5px, -1.5px);
+      box-shadow: 4.5px 4.5px 0px #18181b;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 13px;
+      background: var(--surface-solid);
+      color: var(--ink-primary);
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      box-shadow: var(--shadow-hard-sm);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.78rem;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .btn-secondary:hover {
+      transform: translate(-1.5px, -1.5px);
+      box-shadow: var(--shadow-hard);
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-secondary);
+      padding-top: 6px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translate(-50%, 90px);
+      background: var(--accent-yellow);
+      color: #18181b;
+      border: 2.5px solid #18181b;
+      box-shadow: 4px 4px 0px #18181b;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 800;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- Top Control Bar -->
+    <header class="topbar">
+      <div class="status-chip">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>ENT_STUFF // HUB</span>
+      </div>
+      <div class="controls">
+        <button type="button" class="ctrl-btn" id="langToggle" aria-label="Switch Language">
+          🌐 <span id="langLabel">ID</span>
+        </button>
+        <button type="button" class="ctrl-btn" id="themeToggle" aria-label="Switch Theme">
+          <span id="themeIcon">☀️</span> <span id="themeLabel">Paper</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero Profile Card -->
+    <section class="profile-card" aria-label="Profile Overview">
+      <div class="tape tape-left" aria-hidden="true"></div>
+      <div class="tape tape-right" aria-hidden="true"></div>
+
+      <!-- Sticker Avatar Emblem -->
+      <div class="sticker-wrap">
+        <svg class="sticker-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ent_stuff sticker emblem">
+          <!-- White Vinyl Die-Cut Border -->
+          <circle cx="60" cy="60" r="52" fill="#FFFDF8" stroke="#18181B" stroke-width="4" />
+          <!-- Inner Pink Ransom Circle -->
+          <circle cx="60" cy="60" r="42" fill="#FF2A7F" stroke="#18181B" stroke-width="3" />
+          <!-- Paper-Cut Tilted Card -->
+          <rect x="29" y="37" width="62" height="46" rx="10" transform="rotate(-5 60 60)" fill="#FFD60A" stroke="#18181B" stroke-width="3" />
+          <!-- Stylized Monogram -->
+          <text x="60" y="67" text-anchor="middle" fill="#18181B" font-family="monospace" font-weight="900" font-size="25" transform="rotate(-5 60 60)">ES★</text>
+          <!-- Top Sparkle -->
+          <path d="M94 22L97 29L104 32L97 35L94 42L91 35L84 32L91 29L94 22Z" fill="#00BBF9" stroke="#18181B" stroke-width="2" />
+        </svg>
+        <span class="sticker-badge">VERIFIED HUB</span>
+      </div>
+
+      <!-- Ransom-Cut Handle -->
+      <h1 class="ransom-title" aria-label="@ent_stuff">
+        <span class="cut-char c-dark">@</span>
+        <span class="cut-char c-pink">E</span>
+        <span class="cut-char c-paper">N</span>
+        <span class="cut-char c-yellow">T</span>
+        <span class="cut-char c-paper">_</span>
+        <span class="cut-char c-cyan">S</span>
+        <span class="cut-char c-paper">T</span>
+        <span class="cut-char c-pink">U</span>
+        <span class="cut-char c-yellow">F</span>
+        <span class="cut-char c-paper">F</span>
+      </h1>
+
+      <p class="subtitle">One Stop Entertainment</p>
+
+      <p class="bio-desc" data-i18n="bioDesc">
+        Kurasi trivia hiburan, arsip 48Group &amp; Sakamichi, serta koleksi web tools kreatif ringan yang siap dipakai offline maupun online.
+      </p>
+
+      <div class="tag-row">
+        <span class="topic-tag">#JKT48</span>
+        <span class="topic-tag">#48Group</span>
+        <span class="topic-tag">#Sakamichi</span>
+        <span class="topic-tag">#CreativeTools</span>
+      </div>
+    </section>
+
+    <!-- Horizontal Social Links -->
+    <nav class="social-row" aria-label="Official Social Accounts">
+      <a class="social-btn" href="https://x.com/ent_stuff" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+        </svg>
+        <span>X</span>
+      </a>
+
+      <a class="social-btn" href="https://www.tiktok.com/@ent_stuff" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+        </svg>
+        <span>TikTok</span>
+      </a>
+
+      <a class="social-btn" href="https://www.facebook.com/ent.stuff" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/>
+        </svg>
+        <span>Facebook</span>
+      </a>
+
+      <button type="button" class="social-btn" id="copyBioBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span data-i18n="copyBio">Salin Bio</span>
+      </button>
+    </nav>
+
+    <!-- Web Projects Section -->
+    <div class="section-header">
+      <span class="section-pill" data-i18n="projectsHeading">PROYEK &amp; TOOLS WEB</span>
+      <span class="section-note" data-i18n="offlineTag">Offline-Ready Apps</span>
+    </div>
+
+    <section class="projects-grid" aria-label="Interactive Web Projects">
+      <!-- Project 1: Ayo Senyumlah Font Generator -->
+      <article class="project-card">
+        <div class="project-preview">
+          <div class="mini-specimen" aria-hidden="true">
+            <span class="mini-tile" style="background:#ff2a7f;color:#fff;transform:rotate(-3deg)">A</span>
+            <span class="mini-tile" style="background:#ffd60a;color:#18181b;transform:rotate(2deg)">Y</span>
+            <span class="mini-tile" style="background:#fffdf8;color:#18181b;transform:rotate(-2deg)">O</span>
+            <span style="width:4px"></span>
+            <span class="mini-tile" style="background:#00bbf9;color:#18181b;transform:rotate(3deg)">S</span>
+            <span class="mini-tile" style="background:#ff2a7f;color:#fff;transform:rotate(-2deg)">E</span>
+            <span class="mini-tile" style="background:#fffdf8;color:#18181b;transform:rotate(1.5deg)">N</span>
+            <span class="mini-tile" style="background:#ffd60a;color:#18181b;transform:rotate(-2.5deg)">Y</span>
+            <span class="mini-tile" style="background:#06d6a0;color:#18181b;transform:rotate(2deg)">U</span>
+            <span class="mini-tile" style="background:#fffdf8;color:#18181b;transform:rotate(-1.5deg)">M</span>
+          </div>
+          <div class="badge-group">
+            <span class="pill-badge pink">V2</span>
+            <span class="pill-badge">PNG EXPORT</span>
+          </div>
+        </div>
+
+        <div class="project-body">
+          <h2>Ayo Senyumlah — Specimen Glyph Generator</h2>
+          <p data-i18n="proj1Desc">
+            Generator tipografi gaya paper-cut &amp; ransom note terinspirasi estetika Ayo Senyumlah. Ketik teks kustom, atur tema warna, dan unduh hasilnya sebagai PNG transparan.
+          </p>
+        </div>
+
+        <div class="project-actions">
+          <a class="btn-primary" href="./index.html" data-i18n="openApp">Buka Generator ↗</a>
+          <button type="button" class="btn-secondary copy-project-btn" data-path="./index.html" data-i18n="copyLink">Salin Tautan</button>
+        </div>
+      </article>
+
+      <!-- Project 2: JKT48 Tier List Creative Studio -->
+      <article class="project-card">
+        <div class="project-preview">
+          <div class="mini-tiers" aria-hidden="true">
+            <div class="tier-strip">
+              <span class="tier-rank" style="background:#ff2a7f;color:#fff">S</span>
+              <div class="tier-bar" style="--fill:84%;--bar-color:#ff2a7f"></div>
+            </div>
+            <div class="tier-strip">
+              <span class="tier-rank" style="background:#ffd60a">A</span>
+              <div class="tier-bar" style="--fill:66%;--bar-color:#ffd60a"></div>
+            </div>
+            <div class="tier-strip">
+              <span class="tier-rank" style="background:#00bbf9">B</span>
+              <div class="tier-bar" style="--fill:50%;--bar-color:#00bbf9"></div>
+            </div>
+          </div>
+          <div class="badge-group">
+            <span class="pill-badge cyan">PRESET JKT48</span>
+            <span class="pill-badge">4K PNG</span>
+          </div>
+        </div>
+
+        <div class="project-body">
+          <h2>JKT48 Tier List Creative Studio</h2>
+          <p data-i18n="proj2Desc">
+            Studio tier list interaktif dengan preset member &amp; setlist JKT48, riwayat Undo/Redo, mode kustomisasi poster Creative Studio, serta ekspor gambar resolusi tinggi.
+          </p>
+        </div>
+
+        <div class="project-actions">
+          <a class="btn-primary" href="./tierlist.html" data-i18n="openStudio">Buka Studio ↗</a>
+          <button type="button" class="btn-secondary copy-project-btn" data-path="./tierlist.html" data-i18n="copyLink">Salin Tautan</button>
+        </div>
+      </article>
+    </section>
+
+    <footer class="footer">
+      <span data-i18n="footerText">© 2026 @ent_stuff · One Stop Entertainment</span>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeToggle = document.getElementById("themeToggle");
+      const themeIcon = document.getElementById("themeIcon");
+      const themeLabel = document.getElementById("themeLabel");
+      const langToggle = document.getElementById("langToggle");
+      const langLabel = document.getElementById("langLabel");
+      const copyBioBtn = document.getElementById("copyBioBtn");
+      const toast = document.getElementById("toast");
+
+      const i18n = {
+        id: {
+          bioDesc: "Your little entertainment about JKT48 and sometimes others",
+          copyBio: "Salin Bio",
+          projectsHeading: "PROYEK & TOOLS WEB",
+          offlineTag: "Siap Offline & Vercel",
+          proj1Desc: "Generator tipografi gaya paper-cut & ransom note terinspirasi estetika Ayo Senyumlah. Ketik teks kustom, atur tema warna, dan unduh hasilnya sebagai PNG transparan.",
+          proj2Desc: "Studio tier list interaktif dengan preset member & setlist JKT48, riwayat Undo/Redo, mode kustomisasi poster Creative Studio, serta ekspor gambar resolusi tinggi.",
+          openApp: "Buka Generator ↗",
+          openStudio: "Buka Studio ↗",
+          copyLink: "Salin Tautan",
+          footerText: "© 2026 @ent_stuff · One Stop Entertainment",
+          toastCopied: "Tautan berhasil disalin!"
+        },
+        en: {
+          bioDesc: "Your little entertainment about JKT48 and sometimes others",
+          copyBio: "Copy Bio",
+          projectsHeading: "WEB PROJECTS & TOOLS",
+          offlineTag: "Offline & Vercel Ready",
+          proj1Desc: "Paper-cut & ransom-note typography generator inspired by Ayo Senyumlah. Type custom text, switch color themes, and export transparent PNGs.",
+          proj2Desc: "Interactive tier list maker featuring JKT48 member & setlist presets, Undo/Redo history, Creative Studio poster styling, and high-res PNG export.",
+          openApp: "Open Generator ↗",
+          openStudio: "Open Studio ↗",
+          copyLink: "Copy Link",
+          footerText: "© 2026 @ent_stuff · One Stop Entertainment",
+          toastCopied: "Link copied to clipboard!"
+        }
+      };
+
+      let currentTheme = localStorage.getItem("ayo_senyumlah_theme") || "paper";
+      if (currentTheme === "dark") currentTheme = "pink-ransom";
+      if (currentTheme === "light") currentTheme = "paper";
+
+      let currentLang = localStorage.getItem("ent_stuff_lang") || "id";
+      let toastTimer = null;
+
+      function applyTheme(theme) {
+        currentTheme = theme;
+        root.setAttribute("data-theme", theme);
+        localStorage.setItem("ayo_senyumlah_theme", theme);
+        if (theme === "pink-ransom") {
+          themeIcon.textContent = "🩷";
+          themeLabel.textContent = "Pink Ransom";
+        } else {
+          themeIcon.textContent = "☀️";
+          themeLabel.textContent = "Paper";
+        }
+      }
+
+      function applyLang(lang) {
+        currentLang = lang;
+        root.setAttribute("lang", lang);
+        localStorage.setItem("ent_stuff_lang", lang);
+        langLabel.textContent = lang.toUpperCase();
+        const dict = i18n[lang] || i18n.id;
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key]) el.textContent = dict[key];
+        });
+      }
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 2200);
+      }
+
+      function copyText(text) {
+        const msg = (i18n[currentLang] || i18n.id).toastCopied;
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+        } else {
+          fallbackCopy(text, msg);
+        }
+      }
+
+      function fallbackCopy(text, msg) {
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        try {
+          document.execCommand("copy");
+          showToast(msg);
+        } catch (err) {
+          showToast(text);
+        }
+        document.body.removeChild(area);
+      }
+
+      themeToggle.addEventListener("click", () => {
+        applyTheme(currentTheme === "paper" ? "pink-ransom" : "paper");
+      });
+
+      langToggle.addEventListener("click", () => {
+        applyLang(currentLang === "id" ? "en" : "id");
+      });
+
+      copyBioBtn.addEventListener("click", () => {
+        copyText(window.location.href);
+      });
+
+      document.querySelectorAll(".copy-project-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const relPath = btn.getAttribute("data-path");
+          const resolvedUrl = new URL(relPath, window.location.href).href;
+          copyText(resolvedUrl);
+        });
+      });
+
+      applyTheme(currentTheme);
+      applyLang(currentLang);
+    })();
+  </script>
+</body>
+</html>
