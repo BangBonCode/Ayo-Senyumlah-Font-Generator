@@ -49,15 +49,15 @@ body{
 
 /* Language switch */
 .langbar{display:flex;justify-content:flex-end;padding-bottom:6px}
-.lang{display:inline-flex;border:2px solid rgba(255,255,255,.55);border-radius:99px;padding:2px;gap:2px}
-.lang button{font:inherit;font-weight:800;font-size:13px;min-width:44px;min-height:32px;border:0;border-radius:99px;background:transparent;color:#fff;cursor:pointer}
+.lang{display:inline-flex;border:2px solid rgba(255,255,255,.55);border-radius:99px;padding:2px;gap:2px;flex:none}
+.lang button{font:inherit;font-weight:800;font-size:12.5px;min-width:40px;min-height:28px;border:0;border-radius:99px;background:transparent;color:#fff;cursor:pointer}
 .lang button[aria-pressed=true]{background:var(--yellow);color:var(--ink)}
 
 /* Header */
-.top{padding:4px 0 16px}
-.brand{margin:0;line-height:0;min-height:88px}
+.top{padding:2px 0 14px}
+.brand{margin:0;line-height:0;min-height:82px}
 .brand canvas{display:block;max-width:100%}
-.tag{margin:10px 0 0;max-width:46ch;color:rgba(255,255,255,.88);font-size:16px}
+.tag{margin:8px 0 0;max-width:52ch;color:rgba(255,255,255,.9);font-size:15px}
 
 /* Layout */
 .app{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-items:start}
@@ -197,23 +197,35 @@ body.editing .toast{bottom:calc(230px + env(safe-area-inset-bottom))}
 #ovPrev,#ovNext{font-size:22px;line-height:1;padding:0 14px}
 .gifrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .hint[hidden]{display:none}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px}
-.themes{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 6px;min-width:0;flex:1;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:8px}
+.themes{display:flex;align-items:center;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 4px;min-width:0;flex:1;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .themes::-webkit-scrollbar{display:none}
 .theme{
-  flex:0 0 auto;width:136px;scroll-snap-align:start;padding:6px 6px 8px;border-radius:14px;cursor:pointer;
-  border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.1);color:#fff;font:inherit;text-align:center;
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:36px;scroll-snap-align:start;
+  padding:3px 11px 3px 4px;border-radius:999px;cursor:pointer;white-space:nowrap;text-decoration:none;
+  border:2px solid rgba(255,255,255,.55);background:rgba(0,0,0,.16);color:#fff;font:inherit;
+  transition:transform .12s,background-color .2s,border-color .2s,box-shadow .2s,color .2s;
 }
-.theme canvas{display:block;width:100%;height:auto;border-radius:8px;background:#fff}
-.theme .tlabel{display:block;margin-top:6px;font-size:12.5px;font-weight:800}
-.theme[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
-.tierlink{display:block;text-decoration:none;background:#f3e6d0;color:#111;border:3px solid #111;box-shadow:4px 4px 0 #111;border-radius:14px}
-.tierlink canvas{background:transparent}
-.tierbtn{display:inline-block;margin-top:14px;padding:11px 18px;background:#f3e6d0;color:#111;font-family:"Poppins","Montserrat","Arial Black",system-ui,sans-serif;font-weight:900;font-size:15px;text-decoration:none;border:3px solid #111;border-radius:14px;box-shadow:4px 4px 0 #111;transition:transform .1s,box-shadow .1s}
-.tierbtn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #111}
+.theme canvas{display:block;width:54px;height:26px;border-radius:999px;background:#fff;flex:none;border:1.5px solid rgba(0,0,0,.18)}
+.theme .tlabel{display:inline-block;margin:0;font-size:12px;font-weight:850;letter-spacing:.01em;line-height:1}
+.theme .textra{font-size:11px;font-weight:900;opacity:.85;line-height:1}
+.theme[aria-pressed=true]{background:var(--yellow);border-color:var(--ink);color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.wakakalink{background:#0786b7;color:#eaff00;border-color:#102b55;box-shadow:2px 2px 0 #102b55}
+.wakakalink canvas{background:#0786b7;border-color:#102b55;image-rendering:pixelated}
+.tierlink{background:#f3e6d0;color:#111;border-color:#111;box-shadow:2px 2px 0 #111}
+.tierlink canvas{background:transparent;border-color:rgba(17,17,17,.25)}
+.suitebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.tierbtn{display:inline-flex;align-items:center;gap:8px;margin-top:0;padding:9px 15px;background:#f3e6d0;color:#111;font-family:"Poppins","Montserrat","Arial Black",system-ui,sans-serif;font-weight:900;font-size:14px;text-decoration:none;border:3px solid #111;border-radius:14px;box-shadow:3px 3px 0 #111;transition:transform .1s,box-shadow .1s}
+.tierbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #111}
 .tierbtn:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
-@media(hover:hover){.tierlink:hover{border-color:#111!important;transform:translate(1px,1px)}}
-@media(hover:hover){.theme:not([aria-pressed=true]):hover{border-color:#fff}}
+.wakakabtn{background:#0786b7;color:#eaff00;border-color:#102b55;box-shadow:3px 3px 0 #102b55}
+.wakakabtn .wtag{display:inline-block;padding:2px 6px;border-radius:6px;background:#eaff00;color:#102b55;font-size:11px;font-weight:950;letter-spacing:.04em}
+@media(hover:hover){
+  .wakakalink:hover,.tierlink:hover{transform:translateY(-1px)}
+  .theme:not([aria-pressed=true]):not(.wakakalink):not(.tierlink):hover{border-color:#fff;background:rgba(255,255,255,.16)}
+  .tierbtn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #111}
+  .wakakabtn:hover{box-shadow:4px 4px 0 #102b55}
+}
 /* Pink cut-outs theme */
 html[data-theme="ransom"]{
   --mat:#cf0a73;--yellow:#ffc9e6;--blue:#c2006f;--ink:#2b0f1f;--line:#efd2e1;--paper-soft:#fff3f9;--muted:#6b4a5c;
@@ -343,7 +355,10 @@ html[data-theme="ransom"] .sheet canvas{border-radius:2px}
   <header class="top">
     <h1 class="brand"><canvas id="hero" aria-hidden="true" width="10" height="10"></canvas><span class="sr">Ayo Senyumlah</span></h1>
     <p class="tag" data-i18n="tag">Specimen glyph generator. Type something and download it as paper-cut lettering.</p>
-    <a class="tierbtn" id="tierBtn" href="tierlist.html" data-i18n="tierCta">Try the Tier list →</a>
+    <div class="suitebar">
+      <a class="tierbtn wakakabtn" id="wakakaBtn" href="Wakaka.html"><span class="wtag">W@K</span><span data-i18n="wakakaCta">WaKaKa Pixel Pop →</span></a>
+      <a class="tierbtn" id="tierBtn" href="tierlist.html" data-i18n="tierCta">Try the Tier list →</a>
+    </div>
   </header>
 
   <main class="app">
@@ -628,7 +643,7 @@ const I18N={
     boxChip:"Box around text",blk_MENGGANDENG:"Ready-made word MENGGANDENG",
     boxInfo:"In this theme, text between [ and ] becomes a box.",
     boxRamp:"Box text: small to large",
-    tierLink:"Tier list",tierCta:"Try the Tier list →",
+    wakakaLink:"WaKaKa Pixel Pop",wakakaCta:"WaKaKa Pixel Pop →",tierLink:"Tier list",tierCta:"Try the Tier list →",
     themeLabel:"Theme",th_paper:"Paper cut",th_ransom:"Pink cut-outs",example:"Example",
     t_rose:"Pink gradient",t_hearts:"Pink hearts",
     share:"Share",busyShare:"Preparing image…",
@@ -677,7 +692,7 @@ const I18N={
     boxChip:"Kotak untuk teks",blk_MENGGANDENG:"Kata siap pakai MENGGANDENG",
     boxInfo:"Di tema ini, teks di antara [ dan ] menjadi kotak.",
     boxRamp:"Teks kotak: kecil ke besar",
-    tierLink:"Tier list",tierCta:"Coba Tier list →",
+    wakakaLink:"WaKaKa Pixel Pop",wakakaCta:"WaKaKa Font Generator →",tierLink:"Tier list",tierCta:"Coba Tier list →",
     themeLabel:"Tema",th_paper:"Potongan kertas",th_ransom:"Huruf tempel pink",example:"Contoh",
     t_rose:"Gradasi pink",t_hearts:"Hati pink",
     share:"Bagikan",busyShare:"Menyiapkan gambar…",
@@ -1783,7 +1798,7 @@ function drawThemeThumb(cv,t){
   g.save(); g.scale(W/1000,W/1000);
   const bgDraw=t.name==="ransom"?TPL.rose.draw:(gg,w,h)=>{gg.fillStyle="#fff";gg.fillRect(0,0,w,h)};
   bgDraw(g,1000,H*1000/W,1); g.restore();
-  const text="AYO", size=H*.62, gap=H*.03, rot=[-.07,.05,-.04];
+  const text="AYO", size=H*.74, gap=H*.03, rot=[-.06,.05,-.04];
   const gl=Array.from(text).map(ch=>({ch,g:t.g[ch],img:t.images[ch]})).filter(o=>o.g&&o.img);
   if(!gl.length)return;
   const widths=gl.map(o=>o.g.w*size/(o.g.r||o.g.h));
@@ -1796,33 +1811,65 @@ function drawThemeThumb(cv,t){
     x+=w+gap;
   });
 }
+/* Mini 3D pixel-pop preview for WaKaKa Font Generator */
+function drawWakakaThumb(cv){
+  const g=cv.getContext("2d"), W=cv.width, H=cv.height;
+  g.fillStyle="#0786b7"; g.fillRect(0,0,W,H);
+  g.strokeStyle="rgba(255,255,255,.16)"; g.lineWidth=1;
+  for(let x=0;x<=W;x+=12){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}
+  for(let y=0;y<=H;y+=12){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+  const glyphs=[
+    {fill:"#eaff00",map:["10001","10001","10101","11011","10001"]},
+    {fill:"#ff1493",map:["01110","10001","10111","10101","01110"]},
+    {fill:"#2effa8",map:["10010","10100","11000","10100","10010"]}
+  ];
+  const px=5, cw=5*px, gap=6, ox=Math.round((W-(glyphs.length*cw+(glyphs.length-1)*gap))/2), oy=Math.round((H-5*px)/2)-1;
+  glyphs.forEach((gl,idx)=>{
+    const gx=ox+idx*(cw+gap);
+    for(let d=3;d>=1;d--){
+      g.fillStyle="#102b55";
+      gl.map.forEach((row,r)=>{for(let c=0;c<row.length;c++)if(row[c]==="1")g.fillRect(gx+c*px+d,oy+r*px+d,px,px)});
+    }
+    g.fillStyle="#102b55";
+    gl.map.forEach((row,r)=>{for(let c=0;c<row.length;c++)if(row[c]==="1")g.fillRect(gx+c*px-1,oy+r*px-1,px+2,px+2)});
+    g.fillStyle=gl.fill;
+    gl.map.forEach((row,r)=>{for(let c=0;c<row.length;c++)if(row[c]==="1")g.fillRect(gx+c*px,oy+r*px,px,px)});
+  });
+}
 function buildThemeCards(){
   const box=$("themeCards");
   for(const name of Object.keys(THEMES_DATA)){
     const b=document.createElement("button");
     b.type="button"; b.className="theme"; b.dataset.theme=name; b.setAttribute("aria-pressed","false");
-    const c=document.createElement("canvas"); c.width=272; c.height=136; b.appendChild(c);
+    const c=document.createElement("canvas"); c.width=108; c.height=52; b.appendChild(c);
     const l=document.createElement("span"); l.className="tlabel"; l.dataset.i18n="th_"+name; l.textContent=T("th_"+name); b.appendChild(l);
     b.addEventListener("click",()=>{if(theme!==name)setTheme(name,{preset:true})});
     box.appendChild(b);
   }
+  const wk=document.createElement("a"); wk.className="theme wakakalink"; wk.href="Wakaka.html";
+  const wc=document.createElement("canvas"); wc.width=108; wc.height=52; drawWakakaThumb(wc); wk.appendChild(wc);
+  const wl=document.createElement("span"); wl.className="tlabel"; wl.dataset.i18n="wakakaLink"; wl.textContent=T("wakakaLink"); wk.appendChild(wl);
+  const wx=document.createElement("span"); wx.className="textra"; wx.setAttribute("aria-hidden","true"); wx.textContent="↗"; wk.appendChild(wx);
+  box.appendChild(wk);
+
   const a=document.createElement("a"); a.className="theme tierlink"; a.href="tierlist.html";
-  const c=document.createElement("canvas"); c.width=272; c.height=136; drawTierThumb(c); a.appendChild(c);
+  const c=document.createElement("canvas"); c.width=108; c.height=52; drawTierThumb(c); a.appendChild(c);
   const l=document.createElement("span"); l.className="tlabel"; l.dataset.i18n="tierLink"; l.textContent=T("tierLink"); a.appendChild(l);
+  const ax=document.createElement("span"); ax.className="textra"; ax.setAttribute("aria-hidden","true"); ax.textContent="↗"; a.appendChild(ax);
   box.appendChild(a);
 }
 /* A tiny poster: three chunky rows, like the tier list page. */
 function drawTierThumb(cv){
   const g=cv.getContext("2d"), W=cv.width, H=cv.height, ink="#111";
   g.fillStyle="#f3e6d0"; g.fillRect(0,0,W,H);
-  const rows=[["#e8626f","#ffbcc5"],["#e0b744","#fde6a3"],["#53d3d8","#b6eaee"]], rh=34, gap=8, x=14, w=W-28-6;
+  const rows=[["#e8626f","#ffbcc5"],["#e0b744","#fde6a3"],["#53d3d8","#b6eaee"]], rh=12, gap=3, x=6, w=W-14;
   const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
   rows.forEach(([sat,light],i)=>{
-    const y=12+i*(rh+gap);
-    g.fillStyle=ink; rr(x+5,y+5,w,rh,10); g.fill();
-    g.fillStyle=light; rr(x,y,w,rh,10); g.fill(); g.lineWidth=3; g.strokeStyle=ink; rr(x,y,w,rh,10); g.stroke();
-    g.fillStyle=sat; rr(x+5,y+5,30,rh-10,6); g.fill(); g.lineWidth=2.5; rr(x+5,y+5,30,rh-10,6); g.stroke();
-    g.fillStyle="#fff"; for(let k=0;k<(3-i);k++){rr(x+46+k*30,y+6,24,rh-12,5);g.fill();g.stroke()}
+    const y=5+i*(rh+gap);
+    g.fillStyle=ink; rr(x+2,y+2,w,rh,4); g.fill();
+    g.fillStyle=light; rr(x,y,w,rh,4); g.fill(); g.lineWidth=1.5; g.strokeStyle=ink; rr(x,y,w,rh,4); g.stroke();
+    g.fillStyle=sat; rr(x+2,y+2,11,rh-4,2); g.fill(); g.lineWidth=1.2; rr(x+2,y+2,11,rh-4,2); g.stroke();
+    g.fillStyle="#fff"; for(let k=0;k<(3-i);k++){rr(x+17+k*12,y+2.5,9,rh-5,2);g.fill();g.stroke()}
   });
 }
 function syncThemeCards(){
