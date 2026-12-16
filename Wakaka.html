@@ -824,6 +824,56 @@ function makeCustomStyle(hex) {
  ============================================================================ */
 const SPRITE_CACHE = new Map();
 
+function renderNoEntrySprite(D = 20, edgeW = 2, voxelGrid = false) {
+ const P = 11, W = 11 * P + D, H = 11 * P + D;
+ const cv = document.createElement("canvas");
+ cv.width = W; cv.height = H;
+ const g = cv.getContext("2d");
+ g.imageSmoothingEnabled = false;
+ const rows = [
+ "00011111000","01111111110","01122222110","11222222211","11222222211",
+ "11221112211","11222222211","11222222211","01122222110","01111111110","00011111000"
+ ];
+ const on = (y, x) => y >= 0 && y < 11 && x >= 0 && x < 11 && rows[y][x] !== "0";
+
+ // Layer 1: 3D Extruded Depth
+ for (let d = D; d >= 1; d--) {
+ const ox = D - d, oy = d;
+ for (let y = 0; y < 11; y++) for (let x = 0; x < 11; x++) {
+ if (!on(y, x)) continue;
+ const openLeft = !on(y, x - 1), openBot = !on(y + 1, x);
+ g.fillStyle = openLeft && !openBot ? "#c4d4e0" : "#7a1c14";
+ g.fillRect(ox + x * P, oy + y * P, P, P);
+ }
+ }
+ // Layer 2: Outer Silhouette Edge
+ if (edgeW > 0 && D > 0) {
+ g.fillStyle = "#3b0c08";
+ for (let y = 0; y < 11; y++) for (let x = 0; x < 11; x++) {
+ if (!on(y, x)) continue;
+ if (!on(y, x - 1)) g.fillRect(D + x * P - edgeW, y * P, edgeW, P + edgeW);
+ if (!on(y + 1, x)) g.fillRect(D + x * P - edgeW, (y + 1) * P, P + edgeW, edgeW);
+ }
+ }
+ // Layer 3: Front Face Fill (White outer ring & center bar + Red inner circle)
+ for (let y = 0; y < 11; y++) for (let x = 0; x < 11; x++) {
+ const v = rows[y][x];
+ if (v === "0") continue;
+ g.fillStyle = v === "1" ? "#ffffff" : "#e03e26";
+ g.fillRect(D + x * P, y * P, P, P);
+ }
+ // Optional Internal Voxel Grid Lines
+ if (voxelGrid) {
+ g.fillStyle = "rgba(10, 25, 55, 0.24)";
+ for (let y = 0; y < 11; y++) for (let x = 0; x < 11; x++) {
+ if (!on(y, x)) continue;
+ if (on(y, x + 1)) g.fillRect(D + (x + 1) * P - 1, y * P, 1, P);
+ if (on(y + 1, x)) g.fillRect(D + x * P, (y + 1) * P - 1, P, 1);
+ }
+ }
+ return { kind: "sprite", canvas: cv, w: W, h: H, r: 11 * P + 20, b: 0 };
+}
+
 function renderVoxelCanvas(rows, st, P = 11, D = 20, edgeW = 2, inline2 = true, voxelGrid = false) {
  const gh = rows.length, gw = rows[0].length;
  const W = gw * P + D, H = gh * P + D;
@@ -871,16 +921,19 @@ function renderVoxelCanvas(rows, st, P = 11, D = 20, edgeW = 2, inline2 = true, 
  return { kind: "sprite", canvas: cv, w: W, h: H, r: gh * P + 20, b: 0 };
 }
 
-function getVoxelSprite(ch, styleObj, styleId, D = 20, edgeW = 2, inline2 = true, voxelGrid = false) {
- const key = `${ch}|${styleId}|${D}|${edgeW}|${inline2 ? 1 : 0}|${voxelGrid ? 1 : 0}`;
+function getVoxelSprite(ch, styleObj, styleId, D = 20, edgeW = 2, inline2 = true, voxelGrid = false, useNoEntryO = true) {
+ const useIconicO = ch === "O" && useNoEntryO;
+ const key = `${ch}|${useIconicO ? "noentry" : styleId}|${D}|${edgeW}|${inline2 ? 1 : 0}|${voxelGrid ? 1 : 0}`;
  if (SPRITE_CACHE.has(key)) return SPRITE_CACHE.get(key);
 
  let sprite = null;
- if (BITMAPS[ch]) {
+ if (useIconicO) {
+ sprite = renderNoEntrySprite(D, edgeW, voxelGrid);
+ } else if (BITMAPS[ch]) {
  sprite = renderVoxelCanvas(BITMAPS[ch], styleObj, 11, D, edgeW, inline2, voxelGrid);
  } else if (ACCENT_MAP[ch]) {
  const { base, acc } = ACCENT_MAP[ch];
- const baseSp = getVoxelSprite(base, styleObj, styleId, D, edgeW, inline2, voxelGrid);
+ const baseSp = getVoxelSprite(base, styleObj, styleId, D, edgeW, inline2, voxelGrid, false);
  const accRows = ACC_BITMAPS[acc];
  const accSp = renderVoxelCanvas(accRows, styleObj, 8, Math.round(D * 0.5), Math.min(2, edgeW), inline2, voxelGrid);
  const bw = baseSp.w, bh = baseSp.h, low = acc === "cedil";
@@ -1559,22 +1612,23 @@ function resolveGlyphStyle(ch, stepIdx, rng, opts) {
  if (opts.palette === "single") {
  return {
  styleId: `single_${opts.fgColor}`,
- styleObj: makeCustomStyle(opts.fgColor)
+ styleObj: makeCustomStyle(opts.fgColor),
+ useNoEntryO: false
  };
  }
  if (PALETTES_EXTRA[opts.palette]) {
  const arr = PALETTES_EXTRA[opts.palette];
  const order = Math.floor(rng() * arr.length);
  const idx = (stepIdx + order) % arr.length;
- return { styleId: `${opts.palette}_${idx}`, styleObj: arr[idx] };
+ return { styleId: `${opts.palette}_${idx}`, styleObj: arr[idx], useNoEntryO: opts.glyphStyle === "specimen" };
  }
  if (opts.palette === "wakaka") {
  const idx = (stepIdx + Math.floor(rng() * CYCLE.length)) % CYCLE.length;
  const k = CYCLE[idx];
- return { styleId: k, styleObj: STYLES[k] };
+ return { styleId: k, styleObj: STYLES[k], useNoEntryO: opts.glyphStyle === "specimen" };
  }
  const k = PINNED[upCh] || CYCLE[stepIdx % CYCLE.length];
- return { styleId: k, styleObj: STYLES[k] };
+ return { styleId: k, styleObj: STYLES[k], useNoEntryO: opts.glyphStyle === "specimen" };
 }
 
 /* ============================================================================
@@ -1619,7 +1673,7 @@ function computeLayout(text, canvasW, canvasH, opts) {
  const rhythmMul = (!isVoxel && (isOrigLower || (opts.mixedRhythm && styleStep % 2 === 1))) ? 0.85 : (isVoxel && opts.mixedRhythm && styleStep % 2 === 1 ? 0.90 : 1.0);
  const subScale = rhythmMul * varyMul;
 
- const { styleId, styleObj } = resolveGlyphStyle(ch, styleStep, rng, opts);
+ const { styleId, styleObj, useNoEntryO } = resolveGlyphStyle(ch, styleStep, rng, opts);
  styleStep++;
 
  if (!hasGlyph(ch, opts.glyphStyle)) {
@@ -1640,7 +1694,7 @@ function computeLayout(text, canvasW, canvasH, opts) {
  advW = gw;
  } else {
  const lookupCh = ch.toUpperCase();
- sprite = getVoxelSprite(lookupCh, styleObj, styleId, D, edgeW, inline2, voxelGrid);
+ sprite = getVoxelSprite(lookupCh, styleObj, styleId, D, edgeW, inline2, voxelGrid, useNoEntryO);
  const charSz = sz * subScale;
  const k = charSz / (sprite.r || sprite.h);
  gw = sprite.w * k;
@@ -2697,22 +2751,138 @@ function applyLanguage(lang) {
  const k = el.dataset.i18nPh;
  if (dict[k]) el.setAttribute("placeholder", dict[k]);
  }
+ $("gifPreview").textContent = state.animating ? dict.gifPrevStop : dict.gifPrev;
  buildBgTiles();
  buildGlyphChips();
  refresh();
 }
 
+function setGlyphStyleMode(mode) {
+ state.glyphStyle = mode;
+ buildGlyphChips();
+ refresh();
+ toast(mode === "voxel19" ? "t_voxelOn" : "t_specOn");
+}
+
+function syncControlsFromState() {
+ $("txt").value = state.txt;
+ $("size").value = state.size; $("sizeOut").textContent = state.size;
+ $("space").value = state.space; $("spaceOut").textContent = state.space;
+ $("lh").value = state.lh; $("lhOut").textContent = `${state.lh}%`;
+ $("depth3d").value = state.depth3d; $("depth3dOut").textContent = state.depth3d;
+ $("strokeW").value = state.strokeW; $("strokeWOut").textContent = state.strokeW;
+ $("tilt").value = state.tilt; $("tiltOut").textContent = `${state.tilt}°`;
+ $("rot").value = state.rot; $("rotOut").textContent = `${state.rot}°`;
+ $("rand").value = state.rand; $("randOut").textContent = state.rand;
+ $("vary").value = state.vary; $("varyOut").textContent = `${state.vary}%`;
+ $("dir3d").value = state.dir3d; $("dir3dOut").textContent = `${state.dir3d}°`;
+ $("bounce").value = state.bounce; $("bounceOut").textContent = state.bounce;
+ $("inline2").checked = state.inline2;
+ $("voxelGrid").checked = state.voxelGrid;
+ $("shadow3d").checked = state.shadow3d;
+ $("palette").value = state.palette;
+ $("fgColor").value = state.fgColor;
+ $("singleColorBox").hidden = state.palette !== "single";
+ $("center").checked = state.center;
+ $("mixedRhythm").checked = state.mixedRhythm;
+ $("cornerAccents").checked = state.cornerAccents;
+ $("keycapAccents").checked = state.keycapAccents;
+ setBgColor(state.bg);
+ $("bgImg").value = state.bgImg;
+ updateBgTilePressed();
+ $("transparent").checked = state.transparent;
+ $("ratio").value = state.ratio;
+ $("quality").value = String(state.quality);
+ $("imgFit").value = state.imgFit;
+ $("imgZoom").value = state.imgZoom; $("imgZoomOut").textContent = `${state.imgZoom}%`;
+ $("imgX").value = state.imgX; $("imgXOut").textContent = `${state.imgX}%`;
+ $("imgY").value = state.imgY; $("imgYOut").textContent = `${state.imgY}%`;
+ $("imgDim").value = state.imgDim; $("imgDimOut").textContent = `${state.imgDim}%`;
+ for (const r of document.querySelectorAll("input[type=range]")) syncRangeFill(r);
+}
+
+function encodeShareHash() {
+ const payload = {
+ gs: state.glyphStyle,
+ t: state.txt,
+ sz: state.size,
+ sp: state.space,
+ lh: state.lh,
+ d3: state.depth3d,
+ sw: state.strokeW,
+ tl: state.tilt,
+ rt: state.rot,
+ rd: state.rand,
+ vr: state.vary,
+ dr: state.dir3d,
+ bn: state.bounce,
+ i2: state.inline2 ? 1 : 0,
+ vg: state.voxelGrid ? 1 : 0,
+ sh: state.shadow3d ? 1 : 0,
+ pl: state.palette,
+ fg: state.fgColor,
+ ct: state.center ? 1 : 0,
+ mr: state.mixedRhythm ? 1 : 0,
+ ca: state.cornerAccents ? 1 : 0,
+ ka: state.keycapAccents ? 1 : 0,
+ bg: state.bg,
+ bi: state.bgImg === "upload" ? "grid" : state.bgImg,
+ tr: state.transparent ? 1 : 0,
+ ra: state.ratio,
+ sd: state.seed,
+ ov: state.overrides
+ };
+ const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+ return `${location.origin}${location.pathname}#s=${b64}`;
+}
+
+function loadFromHash() {
+ if (!location.hash.startsWith("#s=")) return;
+ try {
+ const raw = decodeURIComponent(escape(atob(location.hash.slice(3))));
+ const p = JSON.parse(raw);
+ if (typeof p.gs === "string") state.glyphStyle = p.gs;
+ if (typeof p.t === "string") state.txt = p.t;
+ if (typeof p.sz === "number") state.size = p.sz;
+ if (typeof p.sp === "number") state.space = p.sp;
+ if (typeof p.lh === "number") state.lh = p.lh;
+ if (typeof p.d3 === "number") state.depth3d = p.d3;
+ if (typeof p.sw === "number") state.strokeW = p.sw;
+ if (typeof p.tl === "number") state.tilt = p.tl;
+ if (typeof p.rt === "number") state.rot = p.rt;
+ if (typeof p.rd === "number") state.rand = p.rd;
+ if (typeof p.vr === "number") state.vary = p.vr;
+ if (typeof p.dr === "number") state.dir3d = p.dr;
+ if (typeof p.bn === "number") state.bounce = p.bn;
+ if (typeof p.i2 === "number") state.inline2 = Boolean(p.i2);
+ if (typeof p.vg === "number") state.voxelGrid = Boolean(p.vg);
+ if (typeof p.sh === "number") state.shadow3d = Boolean(p.sh);
+ if (typeof p.pl === "string") state.palette = p.pl;
+ if (typeof p.fg === "string") state.fgColor = p.fg;
+ if (typeof p.ct === "number") state.center = Boolean(p.ct);
+ if (typeof p.mr === "number") state.mixedRhythm = Boolean(p.mr);
+ if (typeof p.ca === "number") state.cornerAccents = Boolean(p.ca);
+ if (typeof p.ka === "number") state.keycapAccents = Boolean(p.ka);
+ if (typeof p.bg === "string") state.bg = p.bg;
+ if (typeof p.bi === "string") state.bgImg = p.bi;
+ if (typeof p.tr === "number") state.transparent = Boolean(p.tr);
+ if (typeof p.ra === "string") state.ratio = p.ra;
+ if (typeof p.sd === "number") state.seed = p.sd;
+ if (p.ov && typeof p.ov === "object") state.overrides = p.ov;
+ } catch (_) {}
+}
+
 function fitToCanvas() {
  const [pw, ph] = getCanvasDims(960);
- let low = 50, high = 520, best = 140;
- while (low <= high) {
- const mid = Math.floor((low + high) / 2);
+ let lo = 40, hi = 520, best = 80;
+ while (lo <= hi) {
+ const mid = Math.floor((lo + hi) / 2);
  const test = computeLayout(state.txt, pw, ph, { ...state, size: mid });
- if (!test.overflow) {
+ if (!test.overflow && test.bounds.width <= pw - 64 && test.bounds.height <= ph - 64) {
  best = mid;
- low = mid + 1;
+ lo = mid + 1;
  } else {
- high = mid - 1;
+ hi = mid - 1;
  }
  }
  state.size = best;
@@ -2722,95 +2892,24 @@ function fitToCanvas() {
  refresh();
 }
 
-function bindSlider(id, outId, key, suffix = "") {
- const el = $(id);
- const out = $(outId);
- const update = () => {
- state[key] = Number(el.value);
- out.textContent = `${state[key]}${suffix}`;
- syncRangeFill(el);
- refresh();
- };
- el.addEventListener("input", update);
- syncRangeFill(el);
-}
-
-const b64u = t => {
- const b = new TextEncoder().encode(t);
- let s = "";
- for (const x of b) s += String.fromCharCode(x);
- return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-};
-const unb64u = t => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)));
-
-function syncAllControlsFromState() {
- $("txt").value = state.txt;
- $("size").value = state.size; $("sizeOut").textContent = state.size;
- $("space").value = state.space; $("spaceOut").textContent = state.space;
- $("lh").value = state.lh; $("lhOut").textContent = `${state.lh}%`;
- $("depth3d").value = state.depth3d; $("depth3dOut").textContent = state.depth3d;
- $("strokeW").value = state.strokeW; $("strokeWOut").textContent = state.strokeW;
- $("tilt").value = state.tilt || 0; $("tiltOut").textContent = `${state.tilt || 0}°`;
- $("rot").value = state.rot; $("rotOut").textContent = `${state.rot}°`;
- $("rand").value = state.rand; $("randOut").textContent = state.rand;
- $("vary").value = state.vary || 0; $("varyOut").textContent = `${state.vary || 0}%`;
- $("dir3d").value = state.dir3d ?? 135; $("dir3dOut").textContent = `${state.dir3d ?? 135}°`;
- $("bounce").value = state.bounce ?? 1.5; $("bounceOut").textContent = `${state.bounce ?? 1.5}`;
- $("inline2").checked = state.inline2 !== false;
- $("voxelGrid").checked = Boolean(state.voxelGrid);
- $("shadow3d").checked = state.shadow3d !== false;
- $("palette").value = state.palette;
- $("singleColorBox").hidden = state.palette !== "single";
- $("fgColor").value = state.fgColor;
- $("center").checked = state.center;
- $("mixedRhythm").checked = state.mixedRhythm;
- $("cornerAccents").checked = state.cornerAccents;
- $("keycapAccents").checked = Boolean(state.keycapAccents);
- $("transparent").checked = state.transparent;
- $("ratio").value = state.ratio;
- $("quality").value = String(state.quality);
- setBgColor(state.bg);
- updateBgTilePressed();
- document.querySelectorAll("input[type=range]").forEach(syncRangeFill);
-}
-
-function loadFromHash() {
- if (!location.hash || location.hash.length < 2) return;
- try {
- let raw;
- if (location.hash.startsWith("#v=")) {
- raw = unb64u(location.hash.slice(3));
- } else {
- raw = decodeURIComponent(escape(atob(location.hash.slice(1))));
- }
- const data = JSON.parse(raw);
- if (data && typeof data === "object") {
- Object.assign(state, data);
- syncAllControlsFromState();
- }
- } catch (_) {}
-}
-
-function switchGlyphResolution(targetStyle) {
- if (state.glyphStyle === targetStyle) return;
- state.glyphStyle = targetStyle;
- toast(targetStyle === "voxel19" ? "t_voxelOn" : "t_specOn");
- buildGlyphChips();
- fitToCanvas();
-}
-
 function init() {
- if ($("ayoLink")) $("ayoLink").href = AYO_SENYUMLAH_URL;
  loadFromHash();
- buildBgTiles();
- setupCanvasEditor();
+ syncControlsFromState();
+
+ $("modeSpecimen").addEventListener("click", () => setGlyphStyleMode("specimen"));
+ $("modeVoxel").addEventListener("click", () => setGlyphStyleMode("voxel19"));
+
+ $("ayoLink").addEventListener("click", e => {
+ e.preventDefault();
+ const u = new URL(AYO_SENYUMLAH_URL);
+ u.searchParams.set("from", "wakaka-voxel");
+ if (state.txt.trim()) u.searchParams.set("text", state.txt.trim().slice(0, 140));
+ window.open(u.toString(), "_blank", "noopener");
+ });
 
  for (const btn of document.querySelectorAll(".lang button")) {
  btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
  }
-
- $("modeSpecimen").addEventListener("click", () => switchGlyphResolution("specimen"));
- $("modeVoxel").addEventListener("click", () => switchGlyphResolution("voxel19"));
 
  $("txt").addEventListener("input", e => {
  state.txt = e.target.value;
@@ -2831,28 +2930,40 @@ function init() {
  state.txt = EXAMPLES[state.exampleIdx];
  $("txt").value = state.txt;
  state.overrides = {};
- state.selectedIdx = -1;
- fitToCanvas();
+ refresh();
  });
 
- bindSlider("size", "sizeOut", "size");
- bindSlider("space", "spaceOut", "space");
- bindSlider("lh", "lhOut", "lh", "%");
- bindSlider("depth3d", "depth3dOut", "depth3d");
- bindSlider("strokeW", "strokeWOut", "strokeW");
- bindSlider("tilt", "tiltOut", "tilt", "°");
- bindSlider("rot", "rotOut", "rot", "°");
- bindSlider("rand", "randOut", "rand");
- bindSlider("vary", "varyOut", "vary", "%");
- bindSlider("dir3d", "dir3dOut", "dir3d", "°");
- bindSlider("bounce", "bounceOut", "bounce");
+ const rangeBinds = [
+ ["size", "sizeOut", ""],
+ ["space", "spaceOut", ""],
+ ["lh", "lhOut", "%"],
+ ["depth3d", "depth3dOut", ""],
+ ["strokeW", "strokeWOut", ""],
+ ["tilt", "tiltOut", "°"],
+ ["rot", "rotOut", "°"],
+ ["rand", "randOut", ""],
+ ["vary", "varyOut", "%"],
+ ["dir3d", "dir3dOut", "°"],
+ ["bounce", "bounceOut", ""],
+ ["imgZoom", "imgZoomOut", "%"],
+ ["imgX", "imgXOut", "%"],
+ ["imgY", "imgYOut", "%"],
+ ["imgDim", "imgDimOut", "%"]
+ ];
+ for (const [id, outId, suffix] of rangeBinds) {
+ const el = $(id);
+ syncRangeFill(el);
+ el.addEventListener("input", () => {
+ const v = Number(el.value);
+ state[id] = v;
+ $(outId).textContent = `${v}${suffix}`;
+ syncRangeFill(el);
+ refresh();
+ });
+ }
 
  $("fit").addEventListener("click", fitToCanvas);
  $("overFit").addEventListener("click", fitToCanvas);
-
- $("inline2").addEventListener("change", e => { state.inline2 = e.target.checked; refresh(); });
- $("voxelGrid").addEventListener("change", e => { state.voxelGrid = e.target.checked; refresh(); });
- $("shadow3d").addEventListener("change", e => { state.shadow3d = e.target.checked; refresh(); });
 
  $("palette").addEventListener("change", e => {
  state.palette = e.target.value;
@@ -2864,43 +2975,45 @@ function init() {
  refresh();
  });
 
- $("center").addEventListener("change", e => { state.center = e.target.checked; refresh(); });
- $("mixedRhythm").addEventListener("change", e => { state.mixedRhythm = e.target.checked; refresh(); });
- $("cornerAccents").addEventListener("change", e => { state.cornerAccents = e.target.checked; refresh(); });
- $("keycapAccents").addEventListener("change", e => { state.keycapAccents = e.target.checked; refresh(); });
+ for (const chk of ["inline2", "voxelGrid", "shadow3d", "center", "mixedRhythm", "cornerAccents", "keycapAccents", "transparent"]) {
+ $(chk).addEventListener("change", e => {
+ state[chk] = e.target.checked;
+ refresh();
+ });
+ }
 
  for (const sw of $("swatches").querySelectorAll(".swatch")) {
  sw.addEventListener("click", () => {
+ setBgColor(sw.dataset.color);
  state.transparent = false;
  $("transparent").checked = false;
- setBgColor(sw.dataset.color);
  refresh();
  });
  }
  $("bg").addEventListener("input", e => {
+ setBgColor(e.target.value);
  state.transparent = false;
  $("transparent").checked = false;
- setBgColor(e.target.value);
  refresh();
  });
 
- const handleImageFile = file => {
- if (!file || !file.type.startsWith("image/")) return;
+ $("bgFile").addEventListener("change", e => {
+ const file = e.target.files && e.target.files[0];
+ if (!file) return;
  const url = URL.createObjectURL(file);
  const img = new Image();
  img.onload = () => {
  uploadedImg = img;
  state.bgImg = "upload";
- state.transparent = false;
- $("transparent").checked = false;
  $("bgImg").value = "upload";
  $("imgOpts").hidden = false;
+ state.transparent = false;
+ $("transparent").checked = false;
  updateBgTilePressed();
  refresh();
  };
  img.src = url;
- };
- $("bgFile").addEventListener("change", e => handleImageFile(e.target.files[0]));
+ });
 
  const sheet = $("sheet");
  sheet.addEventListener("dragover", e => { e.preventDefault(); sheet.classList.add("drop"); });
@@ -2908,20 +3021,27 @@ function init() {
  sheet.addEventListener("drop", e => {
  e.preventDefault();
  sheet.classList.remove("drop");
- handleImageFile(e.dataTransfer.files[0]);
+ const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+ if (!file || !file.type.startsWith("image/")) return;
+ const url = URL.createObjectURL(file);
+ const img = new Image();
+ img.onload = () => {
+ uploadedImg = img;
+ state.bgImg = "upload";
+ $("bgImg").value = "upload";
+ $("imgOpts").hidden = false;
+ state.transparent = false;
+ $("transparent").checked = false;
+ updateBgTilePressed();
+ refresh();
+ };
+ img.src = url;
  });
 
  $("imgFit").addEventListener("change", e => { state.imgFit = e.target.value; refresh(); });
- bindSlider("imgZoom", "imgZoomOut", "imgZoom", "%");
- bindSlider("imgX", "imgXOut", "imgX", "%");
- bindSlider("imgY", "imgYOut", "imgY", "%");
- bindSlider("imgDim", "imgDimOut", "imgDim", "%");
-
- $("transparent").addEventListener("change", e => { state.transparent = e.target.checked; refresh(); });
  $("ratio").addEventListener("change", e => { state.ratio = e.target.value; refresh(); });
  $("quality").addEventListener("change", e => { state.quality = Number(e.target.value); refresh(); });
 
- /* Letter editor dock */
  $("editToggle").addEventListener("click", () => {
  state.editing = !state.editing;
  $("editToggle").setAttribute("aria-pressed", String(state.editing));
@@ -2952,15 +3072,13 @@ function init() {
  $("ovRot").addEventListener("input", e => {
  if (state.selectedIdx < 0) return;
  const cur = state.overrides[state.selectedIdx] || { dx: 0, dy: 0, rot: 0, sc: 100 };
- cur.rot = Number(e.target.value);
- state.overrides[state.selectedIdx] = cur;
+ state.overrides[state.selectedIdx] = { ...cur, rot: Number(e.target.value) };
  refresh();
  });
  $("ovSc").addEventListener("input", e => {
  if (state.selectedIdx < 0) return;
  const cur = state.overrides[state.selectedIdx] || { dx: 0, dy: 0, rot: 0, sc: 100 };
- cur.sc = Number(e.target.value);
- state.overrides[state.selectedIdx] = cur;
+ state.overrides[state.selectedIdx] = { ...cur, sc: Number(e.target.value) };
  refresh();
  });
  $("ovReset").addEventListener("click", () => {
@@ -2972,9 +3090,10 @@ function init() {
  refresh();
  });
 
- /* Shuffle & Reset */
+ setupCanvasEditor();
+
  $("regen").addEventListener("click", () => {
- state.seed = (state.seed + 1337 + Math.floor(Math.random() * 9999)) >>> 0;
+ state.seed = Math.floor(Math.random() * 999999) + 1;
  if (state.palette === "specimen") {
  state.palette = state.glyphStyle === "voxel19" ? "voxel_warna" : "wakaka";
  $("palette").value = state.palette;
@@ -2984,59 +3103,50 @@ function init() {
  });
 
  $("reset").addEventListener("click", () => {
- const keepLang = state.lang;
- Object.assign(state, { ...DEFAULT_STATE, lang: keepLang, overrides: {}, selectedIdx: -1 });
- syncAllControlsFromState();
+ const lang = state.lang;
+ Object.assign(state, DEFAULT_STATE, { lang, overrides: {} });
+ uploadedImg = null;
+ $("imgOpts").hidden = true;
+ $("editToggle").setAttribute("aria-pressed", "false");
+ syncControlsFromState();
  buildGlyphChips();
  refresh();
  toast("t_reset");
  });
 
- /* Share link */
  $("copyLink").addEventListener("click", async () => {
- const payload = {
- glyphStyle: state.glyphStyle, txt: state.txt, size: state.size, space: state.space, lh: state.lh,
- depth3d: state.depth3d, strokeW: state.strokeW, tilt: state.tilt, rot: state.rot, rand: state.rand,
- vary: state.vary, dir3d: state.dir3d, bounce: state.bounce, inline2: state.inline2,
- voxelGrid: state.voxelGrid, shadow3d: state.shadow3d,
- palette: state.palette, fgColor: state.fgColor, center: state.center,
- mixedRhythm: state.mixedRhythm, cornerAccents: state.cornerAccents, keycapAccents: state.keycapAccents,
- bg: state.bg, bgImg: state.bgImg, transparent: state.transparent, ratio: state.ratio,
- quality: state.quality, seed: state.seed, overrides: state.overrides
- };
- const hash = "v=" + b64u(JSON.stringify(payload));
- history.replaceState(null, "", "#" + hash);
+ const link = encodeShareHash();
  try {
- await navigator.clipboard.writeText(location.href);
+ await navigator.clipboard.writeText(link);
  toast("t_copiedLink");
  } catch (_) {
- toast(location.href);
+ prompt("Salin tautan:", link);
  }
  });
 
- /* PNG 4K / SVG / Clipboard / Share */
  $("png").addEventListener("click", () => {
  const [ew, eh] = getCanvasDims(state.quality);
  const off = document.createElement("canvas");
  renderScene(off, ew, eh, state, null, false);
  off.toBlob(blob => {
  if (blob) {
- downloadBlob(blob, `wakaka-voxel-3d-${ew}x${eh}.png`);
+ downloadBlob(blob, `wakaka-voxel-${state.glyphStyle}-${ew}x${eh}.png`);
  toast("t_savedPng");
  }
  }, "image/png");
  });
 
  $("svg").addEventListener("click", () => {
- const svg = buildSVGString();
- downloadBlob(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }), "wakaka-voxel-3d.svg");
+ const svgStr = buildSVGString();
+ const blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+ downloadBlob(blob, `wakaka-voxel-${state.glyphStyle}.svg`);
  toast("t_savedSvg");
  });
 
  if (navigator.clipboard && window.ClipboardItem) {
  $("copy").hidden = false;
- $("copy").addEventListener("click", () => {
- const [ew, eh] = getCanvasDims(Math.min(2048, state.quality));
+ $("copy").addEventListener("click", async () => {
+ const [ew, eh] = getCanvasDims(Math.min(1920, state.quality));
  const off = document.createElement("canvas");
  renderScene(off, ew, eh, state, null, false);
  off.toBlob(async blob => {
@@ -3051,106 +3161,108 @@ function init() {
 
  if (navigator.share) {
  $("share").hidden = false;
- $("share").addEventListener("click", () => {
- const [ew, eh] = getCanvasDims(1600);
+ $("share").addEventListener("click", async () => {
+ const [ew, eh] = getCanvasDims(1080);
  const off = document.createElement("canvas");
  renderScene(off, ew, eh, state, null, false);
  off.toBlob(async blob => {
  if (!blob) return;
  const file = new File([blob], "wakaka-voxel-3d.png", { type: "image/png" });
  try {
- await navigator.share({ files: [file], title: "WaKaKa × Voxel 3D — Glyph Generator" });
+ await navigator.share({ title: "WaKaKa × Voxel 3D", files: [file] });
  } catch (_) {}
  }, "image/png");
  });
  }
 
- /* GIF Animation Preview & Export */
  $("gifPreview").addEventListener("click", () => {
  state.animating = !state.animating;
  const dict = I18N[state.lang] || I18N.id;
  $("gifPreview").setAttribute("aria-pressed", String(state.animating));
  $("gifPreview").textContent = state.animating ? dict.gifPrevStop : dict.gifPrev;
- if (state.animating) {
- animStart = performance.now();
- const loop = now => {
- if (!state.animating) return;
- const speedMs = $("gifSpeed").value === "fast" ? 900 : ($("gifSpeed").value === "slow" ? 2200 : 1400);
- const progress = ((now - animStart) % speedMs) / speedMs;
- const [pw, ph] = getCanvasDims(960);
- renderScene($("c"), pw, ph, state, { style: $("gifStyle").value, progress }, false);
- animFrameId = requestAnimationFrame(loop);
- };
- animFrameId = requestAnimationFrame(loop);
- } else {
+ if (!state.animating) {
  cancelAnimationFrame(animFrameId);
  refresh();
+ return;
  }
+ animStart = performance.now();
+ const speedMs = { slow: 2600, normal: 1600, fast: 950 }[$("gifSpeed").value] || 1600;
+ const [pw, ph] = getCanvasDims(960);
+ const tick = now => {
+ if (!state.animating) return;
+ const progress = ((now - animStart) % speedMs) / speedMs;
+ renderScene($("c"), pw, ph, state, { style: $("gifStyle").value, progress }, false);
+ animFrameId = requestAnimationFrame(tick);
+ };
+ animFrameId = requestAnimationFrame(tick);
  });
 
- $("gifMake").addEventListener("click", () => {
+ $("gifMake").addEventListener("click", async () => {
  const btn = $("gifMake");
  btn.disabled = true;
- setTimeout(() => {
  try {
  const longEdge = Number($("gifSize").value) || 540;
  const [gw, gh] = getCanvasDims(longEdge);
  const style = $("gifStyle").value;
- const speed = $("gifSpeed").value;
- const delayCs = speed === "fast" ? 6 : (speed === "slow" ? 13 : 9);
- const frameCount = 14;
- const frames = [];
+ const delayCs = { slow: 11, normal: 7, fast: 4 }[$("gifSpeed").value] || 7;
+ const frameCount = 18;
  const off = document.createElement("canvas");
+ const ox = off.getContext("2d");
+ const frames = [];
+
  for (let f = 0; f < frameCount; f++) {
- renderScene(off, gw, gh, { ...state, transparent: false }, { style, progress: f / frameCount }, false);
- frames.push(off.getContext("2d").getImageData(0, 0, gw, gh));
+ const progress = f / frameCount;
+ renderScene(off, gw, gh, { ...state, transparent: false }, { style, progress }, false);
+ frames.push(ox.getImageData(0, 0, gw, gh));
+ await new Promise(r => setTimeout(r, 0));
  }
  const gifBlob = encodeAnimatedGIF(frames, gw, gh, delayCs);
- downloadBlob(gifBlob, `wakaka-voxel-3d-${style}.gif`);
+ downloadBlob(gifBlob, `wakaka-voxel-${style}.gif`);
  toast("t_savedGif");
  } finally {
  btn.disabled = false;
  }
- }, 30);
  });
 
- /* Stickers ZIP Export */
  $("stDl").addEventListener("click", async () => {
  const split = $("stSplit").value;
  const fmt = $("stFmt").value;
- let items = [];
- if (split === "word") {
- items = state.txt.trim().split(/\s+/).filter(Boolean);
- } else if (split === "line") {
- items = state.txt.split("\n").map(s => s.trim()).filter(Boolean);
+ const clean = state.txt.trim();
+ if (!clean) { toast("t_noChar"); return; }
+
+ let pieces = [];
+ if (split === "line") {
+ pieces = clean.split("\n").map(s => s.trim()).filter(Boolean);
+ } else if (split === "word") {
+ pieces = clean.split(/\s+/).filter(Boolean);
  } else {
- items = Array.from(new Set(Array.from(state.txt).filter(c => c.trim())));
+ const seen = new Set();
+ for (const ch of Array.from(clean.replace(/\s+/g, ""))) {
+ const key = state.glyphStyle === "voxel19" ? ch : ch.toUpperCase();
+ if (!seen.has(key)) { seen.add(key); pieces.push(ch); }
  }
- if (!items.length) {
- toast("t_noChar");
- return;
  }
+ if (!pieces.length) { toast("t_noChar"); return; }
 
  const btn = $("stDl");
  btn.disabled = true;
  try {
  const files = [];
- for (let i = 0; i < items.length; i++) {
- const piece = items[i];
  const tmp = document.createElement("canvas");
+ for (let i = 0; i < pieces.length; i++) {
+ const piece = pieces[i];
  const stOpts = {
  ...state,
  txt: piece,
  transparent: true,
+ overrides: {},
  cornerAccents: false,
  keycapAccents: false,
- tilt: 0,
- overrides: {},
- seed: state.seed + i * 17
+ tilt: 0
  };
- const stLayout = computeLayout(piece, 800, 800, { ...stOpts, size: 220 });
- const b = stLayout.bounds;
- const pad = 28;
+ const lay = computeLayout(piece, 800, 800, { ...stOpts, size: 220 });
+ const b = lay.bounds;
+ const pad = 36;
  const cropW = Math.max(64, Math.ceil(b.width + pad * 2));
  const cropH = Math.max(64, Math.ceil(b.height + pad * 2));
  renderScene(tmp, 800, 800, { ...stOpts, size: 220 }, null, false);
@@ -3172,14 +3284,14 @@ function init() {
  }
 
  const mime = fmt === "wa" ? "image/webp" : "image/png";
+ const ext = fmt === "wa" ? "webp" : "png";
  const blob = await new Promise(res => out.toBlob(res, mime, 0.88));
- const ext = blob.type === "image/webp" ? "webp" : "png";
  const buf = new Uint8Array(await blob.arrayBuffer());
  const safeName = piece.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 18) || `item_${i + 1}`;
  files.push({ name: `${String(i + 1).padStart(2, "0")}_${safeName}.${ext}`, data: buf });
  }
  const zip = createZipBlob(files);
- downloadBlob(zip, "wakaka-voxel-3d-stickers.zip");
+ downloadBlob(zip, "wakaka-voxel-stickers.zip");
  toast("t_savedZip");
  } finally {
  btn.disabled = false;
