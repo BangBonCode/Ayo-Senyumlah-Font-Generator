@@ -3131,6 +3131,7 @@ function showDlMenu(){
     catch (_) { return false; }
   })();
   const isTrans = !!(state && state.transparent);
+  const isInApp = /Twitter|X-Client|FBAN|FBAV|Instagram|Line|TikTok/i.test(navigator.userAgent);
   const [ew, eh] = getCanvasDims(state.quality);
   const cache = {};
   let closed = false;
@@ -3147,6 +3148,7 @@ function showDlMenu(){
     <div style="background:#ffffff;color:#0b2239;border:2px solid #0b2239;border-radius:16px;padding:18px;width:100%;max-width:304px;font-family:inherit;box-shadow:4px 4px 0 rgba(11,34,57,.45)">
       <div style="font-weight:800;font-size:16px;letter-spacing:-.01em;margin-bottom:4px">Pilih Format Unduhan</div>
       <div style="font-size:12px;color:#4a6075;margin-bottom:14px">${isTrans ? "Background transparan aktif (disarankan PNG)" : `${ew} × ${eh} px • Resolusi penuh`}</div>
+            ${isInApp ? `<div style="font-size:11.5px;line-height:1.4;color:#7a3e00;background:#fff5d6;border:1.5px solid #e0a800;border-radius:10px;padding:8px 10px;margin-bottom:12px"><b>Terbuka di browser aplikasi.</b> Unduhan sering diblokir di sini. Ketuk titik tiga (<b>⋮</b>) di pojok atas → <b>Buka di Chrome</b> agar file langsung tersimpan.</div>` : ""}
       <div style="display:flex;flex-direction:column;gap:9px">
         <button data-fmt="png" style="padding:11px 13px;border-radius:12px;border:1.5px solid #0b2239;background:#f4f8fc;color:#0b2239;text-align:left;cursor:pointer;box-shadow:0 2px 0 #0b2239">
           <div style="display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px">
