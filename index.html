@@ -2463,50 +2463,90 @@ function showDlMenu(){
   const old=$("dlMenu"); if(old)old.remove();
   const s=read();
   const hasWebp=typeof webpOK!=="undefined" && webpOK;
+  const [ew,eh]=dims(s);
+  const cache={};
+  let closed=false;
+
+  const fmtSize=bytes=>{
+    if(bytes<1048576) return `${(bytes/1024).toFixed(0)} KB`;
+    return `${(bytes/1048576).toFixed(2)} MB`;
+  };
+
   const ov=document.createElement("div");
   ov.id="dlMenu";
   ov.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(12,24,18,.68);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:16px";
   ov.innerHTML=`
     <div style="background:#efede5;color:#1b1f1c;border:2px solid #1b1f1c;border-radius:16px;padding:18px;width:100%;max-width:304px;font-family:inherit;box-shadow:4px 4px 0 rgba(12,24,18,.55)">
       <div style="font-weight:800;font-size:16px;letter-spacing:-.01em;margin-bottom:4px">Pilih Format Unduhan</div>
-      <div style="font-size:12px;color:#555a54;margin-bottom:14px">${s.transparent?"Background transparan aktif (disarankan PNG)":"Resolusi penuh tetap terjaga"}</div>
+      <div style="font-size:12px;color:#555a54;margin-bottom:14px">${s.transparent?"Background transparan aktif (disarankan PNG)":`${ew} × ${eh} px • Resolusi penuh`}</div>
       <div style="display:flex;flex-direction:column;gap:9px">
         <button data-fmt="png" style="padding:11px 13px;border-radius:12px;border:1.5px solid #1b1f1c;background:#f8f6f0;color:#1b1f1c;text-align:left;cursor:pointer;box-shadow:0 2px 0 #1b1f1c">
-          <div style="font-weight:700;font-size:14px">PNG</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px">
+            <span>PNG</span>
+            <span data-sz="png" style="font-size:11.5px;font-weight:700;color:#555a54">Menghitung...</span>
+          </div>
           <div style="font-size:11.5px;color:#555a54;margin-top:1px">Lossless • Mendukung transparan</div>
         </button>
         ${hasWebp?`<button data-fmt="webp" style="padding:11px 13px;border-radius:12px;border:1.5px solid #1b1f1c;background:#1e4a7a;color:#fff;text-align:left;cursor:pointer;box-shadow:0 2px 0 #1b1f1c">
           <div style="display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px">
-            <span>WebP</span>
-            <span style="font-size:10px;font-weight:800;background:#e6c229;color:#1b1f1c;padding:2px 7px;border-radius:99px">HEMAT</span>
+            <span>WebP <span style="font-size:10px;font-weight:800;background:#e6c229;color:#1b1f1c;padding:1px 6px;border-radius:99px;margin-left:4px;vertical-align:middle">HEMAT</span></span>
+            <span data-sz="webp" style="font-size:11.5px;font-weight:700;color:#e6c229">Menghitung...</span>
           </div>
           <div style="font-size:11.5px;color:#dce8f5;margin-top:1px">HD 92% • Ukuran jauh lebih kecil</div>
         </button>`:""}
         <button data-fmt="jpg" style="padding:11px 13px;border-radius:12px;border:1.5px solid #1b1f1c;background:#f8f6f0;color:#1b1f1c;text-align:left;cursor:pointer;box-shadow:0 2px 0 #1b1f1c">
-          <div style="font-weight:700;font-size:14px">JPEG</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px">
+            <span>JPEG</span>
+            <span data-sz="jpg" style="font-size:11.5px;font-weight:700;color:#555a54">Menghitung...</span>
+          </div>
           <div style="font-size:11.5px;color:#555a54;margin-top:1px">HD 92% • Kompatibel semua aplikasi</div>
         </button>
         <button data-fmt="cancel" style="padding:8px;border-radius:10px;border:none;background:transparent;color:#555a54;font-weight:600;font-size:13px;cursor:pointer;margin-top:2px">Batal</button>
       </div>
     </div>`;
-  ov.onclick=e=>{if(e.target===ov)ov.remove()};
+
+  const close=()=>{closed=true; ov.remove();};
+  const map={
+    png:{type:"image/png",ext:"png",q:undefined},
+    webp:{type:"image/webp",ext:"webp",q:0.92},
+    jpg:{type:"image/jpeg",ext:"jpg",q:0.92}
+  };
+
+  ov.onclick=e=>{if(e.target===ov)close()};
   ov.querySelectorAll("button").forEach(b=>b.onclick=()=>{
     const fmt=b.dataset.fmt;
-    ov.remove();
-    if(fmt==="cancel")return;
-    const map={
-      png:{type:"image/png",ext:"png",q:undefined},
-      webp:{type:"image/webp",ext:"webp",q:0.92},
-      jpg:{type:"image/jpeg",ext:"jpg",q:0.92}
-    }[fmt];
+    if(fmt==="cancel")return close();
+    const cfg=map[fmt];
+    const done=blob=>{
+      close();
+      download(blob,`ayo-senyumlah-specimen.${cfg.ext}`);
+      if(typeof toast==="function") toast(`Saved ${cfg.ext.toUpperCase()} (${fmtSize(blob.size)})`,3000);
+    };
+    if(cache[fmt])return done(cache[fmt]);
     task("busyPng",async()=>{
-      const blob=await renderBlob({type:map.type,q:map.q});
-      const mb=(blob.size/1048576).toFixed(2);
-      download(blob,`ayo-senyumlah-specimen.${map.ext}`);
-      if(typeof toast==="function") toast(`Saved ${map.ext.toUpperCase()} (${mb} MB)`,3000);
+      const blob=await renderBlob({type:cfg.type,q:cfg.q});
+      done(blob);
     },null);
   });
+
   document.body.appendChild(ov);
+
+  setTimeout(async()=>{
+    const list=hasWebp?["webp","jpg","png"]:["jpg","png"];
+    for(const fmt of list){
+      if(closed)break;
+      try{
+        const blob=await renderBlob({type:map[fmt].type,q:map[fmt].q});
+        if(closed)break;
+        cache[fmt]=blob;
+        const lbl=ov.querySelector(`[data-sz="${fmt}"]`);
+        if(lbl)lbl.textContent=fmtSize(blob.size);
+      }catch(_){
+        const lbl=ov.querySelector(`[data-sz="${fmt}"]`);
+        if(lbl)lbl.textContent="-";
+      }
+    }
+  },40);
 }
 
 $("png").onclick=showDlMenu;
