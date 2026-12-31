@@ -1335,8 +1335,8 @@ const I18N = {
  reset: "Atur ulang pengaturan",
  shuffle: "Acak",
  share: "Bagikan",
- png: "Unduh PNG",
- pngS: "PNG",
+ png: "Unduh",
+ pngS: "Unduh",
  svg: "Unduh SVG",
  svgS: "SVG",
  copy: "Salin gambar",
@@ -1480,8 +1480,8 @@ const I18N = {
  reset: "Reset settings",
  shuffle: "Shuffle",
  share: "Share",
- png: "Download PNG",
- pngS: "PNG",
+ png: "Download",
+ pngS: "Download",
  svg: "Download SVG",
  svgS: "SVG",
  copy: "Copy image",
@@ -3124,17 +3124,98 @@ function init() {
  }
  });
 
- $("png").addEventListener("click", () => {
- const [ew, eh] = getCanvasDims(state.quality);
- const off = document.createElement("canvas");
- renderScene(off, ew, eh, state, null, false);
- off.toBlob(blob => {
- if (blob) {
- downloadBlob(blob, `wakaka-voxel-${state.glyphStyle}-${ew}x${eh}.png`);
- toast("t_savedPng");
- }
- }, "image/png");
- });
+function showDlMenu(){
+  const old = $("dlMenu"); if (old) old.remove();
+  const hasWebp = (() => {
+    try { return document.createElement("canvas").toDataURL("image/webp").startsWith("data:image/webp"); }
+    catch (_) { return false; }
+  })();
+  const isTrans = !!(state && state.transparent);
+  const [ew, eh] = getCanvasDims(state.quality);
+  const cache = {};
+  let closed = false;
+
+  const fmtSize = bytes => {
+    if (bytes < 1048576) return `${(bytes / 1024).toFixed(0)} KB`;
+    return `${(bytes / 1048576).toFixed(2)} MB`;
+  };
+
+  const ov = document.createElement("div");
+  ov.id = "dlMenu";
+  ov.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,62,98,.68);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:16px";
+  ov.innerHTML = `
+    <div style="background:#ffffff;color:#0b2239;border:2px solid #0b2239;border-radius:16px;padding:18px;width:100%;max-width:304px;font-family:inherit;box-shadow:4px 4px 0 rgba(11,34,57,.45)">
+      <div style="font-weight:800;font-size:16px;letter-spacing:-.01em;margin-bottom:4px">Pilih Format Unduhan</div>
+      <div style="font-size:12px;color:#4a6075;margin-bottom:14px">${isTrans ? "Background transparan aktif (disarankan PNG)" : `${ew} × ${eh} px • Resolusi penuh`}</div>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <button data-fmt="png" style="padding:11px 13px;border-radius:12px;border:1.5px solid #0b2239;background:#f4f8fc;color:#0b2239;text-align:left;cursor:pointer;box-shadow:0 2px 0 #0b2239">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px">
+            <span>PNG</span>
+            <span data-sz="png" style="font-size:11.5px;font-weight:700;color:#4a6075">Menghitung...</span>
+          </div>
+          <div style="font-size:11.5px;color:#4a6075;margin-top:1px">Lossless • Mendukung transparan</div>
+        </button>
+        ${hasWebp ? `<button data-fmt="webp" style="padding:11px 13px;border-radius:12px;border:1.5px solid #0b2239;background:#0052ff;color:#fff;text-align:left;cursor:pointer;box-shadow:0 2px 0 #0b2239">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px">
+            <span>WebP <span style="font-size:10px;font-weight:800;background:#e5ff00;color:#0b2239;padding:1px 6px;border-radius:99px;margin-left:4px;vertical-align:middle">HEMAT</span></span>
+            <span data-sz="webp" style="font-size:11.5px;font-weight:700;color:#e5ff00">Menghitung...</span>
+          </div>
+          <div style="font-size:11.5px;color:#dce8ff;margin-top:1px">HD 92% • Ukuran jauh lebih kecil</div>
+        </button>` : ""}
+        <button data-fmt="jpg" style="padding:11px 13px;border-radius:12px;border:1.5px solid #0b2239;background:#f4f8fc;color:#0b2239;text-align:left;cursor:pointer;box-shadow:0 2px 0 #0b2239">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px">
+            <span>JPEG</span>
+            <span data-sz="jpg" style="font-size:11.5px;font-weight:700;color:#4a6075">Menghitung...</span>
+          </div>
+          <div style="font-size:11.5px;color:#4a6075;margin-top:1px">HD 92% • Kompatibel semua aplikasi</div>
+        </button>
+        <button data-fmt="cancel" style="padding:8px;border-radius:10px;border:none;background:transparent;color:#4a6075;font-weight:600;font-size:13px;cursor:pointer;margin-top:2px">Batal</button>
+      </div>
+    </div>`;
+
+  const close = () => { closed = true; ov.remove(); };
+  const map = {
+    png: { type: "image/png", ext: "png", q: undefined },
+    webp: { type: "image/webp", ext: "webp", q: 0.92 },
+    jpg: { type: "image/jpeg", ext: "jpg", q: 0.92 }
+  };
+
+  ov.onclick = e => { if (e.target === ov) close(); };
+  ov.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const fmt = b.dataset.fmt;
+    if (fmt === "cancel") return close();
+    const cfg = map[fmt];
+    const done = blob => {
+      close();
+      downloadBlob(blob, `wakaka-voxel-${state.glyphStyle}-${ew}x${eh}.${cfg.ext}`);
+      toast(`Saved ${cfg.ext.toUpperCase()} (${fmtSize(blob.size)})`);
+    };
+    if (cache[fmt]) return done(cache[fmt]);
+    const off = document.createElement("canvas");
+    renderScene(off, ew, eh, state, null, false);
+    off.toBlob(blob => { if (blob) done(blob); }, cfg.type, cfg.q);
+  });
+
+  document.body.appendChild(ov);
+
+  setTimeout(() => {
+    if (closed) return;
+    const off = document.createElement("canvas");
+    renderScene(off, ew, eh, state, null, false);
+    const list = hasWebp ? ["webp", "jpg", "png"] : ["jpg", "png"];
+    list.forEach(fmt => {
+      off.toBlob(blob => {
+        if (!blob || closed) return;
+        cache[fmt] = blob;
+        const lbl = ov.querySelector(`[data-sz="${fmt}"]`);
+        if (lbl) lbl.textContent = fmtSize(blob.size);
+      }, map[fmt].type, map[fmt].q);
+    });
+  }, 40);
+}
+
+$("png").addEventListener("click", showDlMenu);
+
 
  $("svg").addEventListener("click", () => {
  const svgStr = buildSVGString();
