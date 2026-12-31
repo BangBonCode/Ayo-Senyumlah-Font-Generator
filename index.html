@@ -293,6 +293,23 @@ html[data-theme="ransom"] .sheet::before,html[data-theme="ransom"] .sheet::after
 .sec:nth-of-type(3){--tab:#0fb456}
 .sec:nth-of-type(4){--tab:#fd5fba}
 .sec:nth-of-type(5){--tab:#fd860f}
+.sec:nth-of-type(6){--tab:#da8fe5}
+.fxpresets{display:flex;flex-wrap:wrap;gap:6px}
+.fxchip{
+  font:inherit;font-weight:750;font-size:12.5px;min-height:34px;padding:4px 10px;border-radius:10px;
+  border:2px solid var(--line);background:var(--paper-soft);color:var(--ink);cursor:pointer;
+  transition:background-color .15s,border-color .15s,box-shadow .15s;
+}
+.fxchip[aria-pressed=true]{background:var(--yellow);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+@media(hover:hover){.fxchip:not([aria-pressed=true]):hover{border-color:var(--ink)}}
+.fxsub{display:grid;gap:10px;padding:12px;border-radius:12px;background:var(--paper-soft)}
+.fxsub-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fxsub-head h3{margin:0;font-size:13px;font-weight:800;letter-spacing:.01em}
+.fxsub-fields{display:grid;gap:10px}
+.fxsub-fields[hidden]{display:none}
+.colorrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.colorrow label{font-weight:700;font-size:14px}
+.colorrow[hidden]{display:none}
 .btn .short{display:none}
 
 /* Paper theme: the card is a sheet of paper with a fine grain */
@@ -320,7 +337,9 @@ html[data-theme="ransom"] .btn[disabled]{box-shadow:none}
 html[data-theme="ransom"] textarea,html[data-theme="ransom"] select{border-width:3px;border-color:#ed0487;border-radius:4px}
 html[data-theme="ransom"] .tile,html[data-theme="ransom"] .chip{border-width:3px;border-radius:4px;border-color:#f3b6d6}
 html[data-theme="ransom"] .tile[aria-pressed=true]{border-color:var(--ink)}
-html[data-theme="ransom"] .optsbox{border-radius:4px}
+html[data-theme="ransom"] .optsbox,html[data-theme="ransom"] .fxsub{border-radius:4px}
+html[data-theme="ransom"] .fxchip{border-width:3px;border-radius:4px;border-color:#f3b6d6}
+html[data-theme="ransom"] .fxchip[aria-pressed=true]{border-color:var(--ink)}
 html[data-theme="ransom"] .sheet{box-shadow:0 0 0 7px rgba(255,255,255,.4),0 22px 40px -16px rgba(60,0,35,.7)}
 html[data-theme="ransom"] .sheet canvas{border-radius:2px}
 
@@ -404,6 +423,65 @@ html[data-theme="ransom"] .sheet canvas{border-radius:2px}
         <div class="field"><label for="rand" data-i18n="rand">Position randomness</label><output id="randOut" for="rand">4</output><input id="rand" type="range" min="0" max="20" value="4"></div>
         <div class="field"><label for="boxRamp" data-i18n="boxRamp">Box text: small to large</label><output id="boxRampOut" for="boxRamp">0%</output><input id="boxRamp" type="range" min="0" max="100" value="0"></div>
         <label class="check"><input id="center" type="checkbox" checked> <span data-i18n="center">Center each line</span></label>
+        </div>
+      </details>
+
+      <details class="group sec" data-sec="depth">
+        <summary><h2 data-i18n="depthTitle">Depth &amp; Outline</h2></summary>
+        <div class="secbody">
+          <div class="field">
+            <span class="lbl" data-i18n="fxPresets">Presets</span><span></span>
+            <div class="fxpresets" id="fxPresets" role="group" data-i18n-aria="fxPresets" aria-label="Presets" style="grid-column:1/-1;margin-top:6px">
+              <button type="button" class="fxchip" data-fx="flat" aria-pressed="true" data-i18n="fx_flat">Flat</button>
+              <button type="button" class="fxchip" data-fx="float" aria-pressed="false" data-i18n="fx_float">Paper Float</button>
+              <button type="button" class="fxchip" data-fx="hard" aria-pressed="false" data-i18n="fx_hard">Hard Shadow</button>
+              <button type="button" class="fxchip" data-fx="cardboard" aria-pressed="false" data-i18n="fx_cardboard">Cardboard 3D</button>
+              <button type="button" class="fxchip" data-fx="sticker" aria-pressed="false" data-i18n="fx_sticker">Die-Cut Sticker</button>
+            </div>
+          </div>
+
+          <div class="fxsub">
+            <div class="fxsub-head">
+              <h3 data-i18n="shTitle">Shadow</h3>
+              <label class="check"><input id="shOn" type="checkbox"> <span data-i18n="fxOn">On</span></label>
+            </div>
+            <div class="field"><label for="shAng" data-i18n="shAng">Light angle</label><output id="shAngOut" for="shAng">135°</output><input id="shAng" type="range" min="0" max="360" value="135"></div>
+            <div class="fxsub-fields" id="shFields" hidden>
+              <div class="field"><label for="shDist" data-i18n="shDist">Distance</label><output id="shDistOut" for="shDist">0</output><input id="shDist" type="range" min="0" max="60" value="0"></div>
+              <div class="field"><label for="shBlur" data-i18n="shBlur">Blur</label><output id="shBlurOut" for="shBlur">0</output><input id="shBlur" type="range" min="0" max="40" value="0"></div>
+              <div class="field"><label for="shOp" data-i18n="shOp">Opacity</label><output id="shOpOut" for="shOp">30%</output><input id="shOp" type="range" min="0" max="100" value="30"></div>
+              <div class="colorrow"><label for="shCol" data-i18n="shCol">Shadow color</label><input id="shCol" type="color" value="#1a1a2e"></div>
+            </div>
+          </div>
+
+          <div class="fxsub">
+            <div class="fxsub-head">
+              <h3 data-i18n="exTitle">3D Extrusion</h3>
+            </div>
+            <div class="field"><label for="exDepth" data-i18n="exDepth">Depth</label><output id="exDepthOut" for="exDepth">0 px</output><input id="exDepth" type="range" min="0" max="40" value="0"></div>
+            <div class="fxsub-fields" id="exFields" hidden>
+              <div class="field">
+                <label for="exMode" data-i18n="exMode">Side color</label><span></span>
+                <select id="exMode" style="grid-column:1/-1">
+                  <option value="auto" data-i18n="exAuto">Auto-darker from glyph</option>
+                  <option value="custom" data-i18n="exCustom">Custom color</option>
+                </select>
+              </div>
+              <div class="colorrow" id="exColRow" hidden><label for="exCol" data-i18n="exCol">Extrusion color</label><input id="exCol" type="color" value="#2b2d42"></div>
+            </div>
+          </div>
+
+          <div class="fxsub">
+            <div class="fxsub-head">
+              <h3 data-i18n="olTitle">Sticker Outline</h3>
+              <label class="check"><input id="olOn" type="checkbox"> <span data-i18n="fxOn">On</span></label>
+            </div>
+            <div class="fxsub-fields" id="olFields" hidden>
+              <div class="field"><label for="olWidth" data-i18n="olWidth">Width</label><output id="olWidthOut" for="olWidth">0 px</output><input id="olWidth" type="range" min="0" max="24" value="0"></div>
+              <div class="colorrow"><label for="olCol" data-i18n="olCol">Outline color</label><input id="olCol" type="color" value="#ffffff"></div>
+            </div>
+          </div>
+          <p class="hint" data-i18n="fxHint">Shadow and 3D direction stay global even when individual letters are rotated in Edit letters.</p>
         </div>
       </details>
 
@@ -619,6 +697,12 @@ const I18N={
     glyphSet:"Glyph set",glyphTap:"Tap a glyph to add it",
     gLetters:"Letters and numbers",gPunct:"Punctuation and symbols",gAccents:"Accented letters",gFun:"Extras",
     lettering:"Lettering",size:"Size",fit:"Fit to canvas",space:"Letter spacing",lh:"Line height",rot:"Rotation",rand:"Position randomness",center:"Center each line",
+    depthTitle:"Depth & Outline",fxPresets:"Presets",fxOn:"On",
+    fx_flat:"Flat",fx_float:"Paper Float",fx_hard:"Hard Shadow",fx_cardboard:"Cardboard 3D",fx_sticker:"Die-Cut Sticker",
+    shTitle:"Shadow",shAng:"Light angle",shDist:"Distance",shBlur:"Blur",shOp:"Opacity",shCol:"Shadow color",
+    exTitle:"3D Extrusion",exDepth:"Depth",exMode:"Side color",exAuto:"Auto-darker from glyph",exCustom:"Custom color",exCol:"Extrusion color",
+    olTitle:"Sticker Outline",olWidth:"Width",olCol:"Outline color",
+    fxHint:"Shadow and 3D direction stay global even when individual letters are rotated in Edit letters.",
     paper:"Paper",bg:"Background",customBg:"Custom background color",transparent:"Transparent background",
     sw_white:"White",sw_butter:"Butter",sw_blush:"Blush",sw_mint:"Mint",sw_sky:"Sky",sw_kraft:"Kraft",sw_ink:"Ink",
     ratio:"Canvas shape",r1x1:"Square 1:1",r4x5:"Portrait 4:5 (Instagram)",r9x16:"Story 9:16",r16x9:"Landscape 16:9",
@@ -668,6 +752,12 @@ const I18N={
     glyphSet:"Set glyph",glyphTap:"Ketuk glyph untuk menambahkan",
     gLetters:"Huruf dan angka",gPunct:"Tanda baca dan simbol",gAccents:"Huruf beraksen",gFun:"Ekstra",
     lettering:"Huruf",size:"Ukuran",fit:"Sesuaikan ke kanvas",space:"Jarak huruf",lh:"Tinggi baris",rot:"Rotasi",rand:"Acak posisi",center:"Rata tengah tiap baris",
+    depthTitle:"Depth & Outline",fxPresets:"Preset cepat",fxOn:"Aktif",
+    fx_flat:"Flat",fx_float:"Paper Float",fx_hard:"Hard Shadow",fx_cardboard:"Cardboard 3D",fx_sticker:"Die-Cut Sticker",
+    shTitle:"Bayangan (Shadow)",shAng:"Sudut cahaya",shDist:"Jarak offset",shBlur:"Blur",shOp:"Opasitas",shCol:"Warna bayangan",
+    exTitle:"Ekstrusi 3D",exDepth:"Kedalaman",exMode:"Warna sisi",exAuto:"Auto lebih gelap dari huruf",exCustom:"Warna kustom",exCol:"Warna 3D",
+    olTitle:"Garis Tepi Stiker",olWidth:"Lebar",olCol:"Warna outline",
+    fxHint:"Arah bayangan dan 3D bersifat global, tidak ikut berputar saat rotasi huruf diatur di Edit huruf.",
     paper:"Kertas",bg:"Latar",customBg:"Warna latar kustom",transparent:"Latar transparan",
     sw_white:"Putih",sw_butter:"Mentega",sw_blush:"Merah muda",sw_mint:"Mint",sw_sky:"Langit",sw_kraft:"Kraft",sw_ink:"Tinta",
     ratio:"Bentuk kanvas",r1x1:"Persegi 1:1",r4x5:"Potret 4:5 (Instagram)",r9x16:"Story 9:16",r16x9:"Lanskap 16:9",
@@ -719,7 +809,15 @@ const T=(k,...a)=>{const v=I18N[lang][k];return typeof v==="function"?v(...a):v}
 
 /* ---------- Settings ---------- */
 const SPACE_ADV=.38, UNKNOWN_ADV=.42, MARGIN=60;
-const DEFAULTS={txt:"AYO SENYUMLAH!",size:260,space:10,lh:118,rot:6,rand:4,bg:"#ffffff",quality:"3840",ratio:"1x1",transparent:false,center:true,bgImg:"",imgFit:"cover",imgZoom:100,imgX:50,imgY:50,imgDim:0,stSplit:"word",stFmt:"wa",gifStyle:"pop",gifSpeed:"normal",gifSize:"540",theme:"paper",boxRamp:0};
+const DEFAULTS={txt:"AYO SENYUMLAH!",size:260,space:10,lh:118,rot:6,rand:4,bg:"#ffffff",quality:"3840",ratio:"1x1",transparent:false,center:true,bgImg:"",imgFit:"cover",imgZoom:100,imgX:50,imgY:50,imgDim:0,stSplit:"word",stFmt:"wa",gifStyle:"pop",gifSpeed:"normal",gifSize:"540",theme:"paper",boxRamp:0,shOn:false,shAng:135,shDist:0,shBlur:0,shOp:30,shCol:"#1a1a2e",exDepth:0,exMode:"auto",exCol:"#2b2d42",olOn:false,olWidth:0,olCol:"#ffffff"};
+const FX_KEYS=["shOn","shAng","shDist","shBlur","shOp","shCol","exDepth","exMode","exCol","olOn","olWidth","olCol"];
+const FX_PRESETS={
+  flat:{shOn:false,shAng:135,shDist:0,shBlur:0,shOp:30,shCol:"#1a1a2e",exDepth:0,exMode:"auto",olOn:false,olWidth:0,olCol:"#ffffff"},
+  float:{shOn:true,shAng:135,shDist:10,shBlur:14,shOp:30,shCol:"#1a1a2e",exDepth:0,exMode:"auto",olOn:false,olWidth:0,olCol:"#ffffff"},
+  hard:{shOn:true,shAng:135,shDist:12,shBlur:0,shOp:90,shCol:"#1a1a2e",exDepth:0,exMode:"auto",olOn:false,olWidth:0,olCol:"#ffffff"},
+  cardboard:{shOn:true,shAng:135,shDist:10,shBlur:12,shOp:35,shCol:"#1a1a2e",exDepth:14,exMode:"auto",olOn:false,olWidth:0,olCol:"#ffffff"},
+  sticker:{shOn:true,shAng:135,shDist:8,shBlur:14,shOp:35,shCol:"#1a1a2e",exDepth:6,exMode:"auto",olOn:true,olWidth:12,olCol:"#ffffff"}
+};
 const KEYS=Object.keys(DEFAULTS);
 const STORE="ayo-senyumlah:specimen:v1";
 const RATIOS={"1x1":[1,1],"4x5":[4,5],"9x16":[9,16],"16x9":[16,9]};
@@ -733,7 +831,11 @@ function read(){return{
   bg:el.bg.value,quality:+el.quality.value||3840,ratio:RATIOS[el.ratio.value]?el.ratio.value:"1x1",
   transparent:el.transparent.checked,center:el.center.checked,
   bgImg:el.bgImg.value,imgFit:el.imgFit.value==='contain'?'contain':'cover',imgZoom:+el.imgZoom.value,imgX:+el.imgX.value,imgY:+el.imgY.value,imgDim:+el.imgDim.value,
-  stSplit:el.stSplit.value,stFmt:el.stFmt.value,gifStyle:el.gifStyle.value,gifSpeed:el.gifSpeed.value,gifSize:el.gifSize.value,theme:THEMES_DATA[el.theme.value]?el.theme.value:"paper",boxRamp:+el.boxRamp.value,ov:overrides
+  stSplit:el.stSplit.value,stFmt:el.stFmt.value,gifStyle:el.gifStyle.value,gifSpeed:el.gifSpeed.value,gifSize:el.gifSize.value,theme:THEMES_DATA[el.theme.value]?el.theme.value:"paper",boxRamp:+el.boxRamp.value,
+  shOn:el.shOn.checked,shAng:+el.shAng.value,shDist:+el.shDist.value,shBlur:+el.shBlur.value,shOp:+el.shOp.value,shCol:el.shCol.value,
+  exDepth:+el.exDepth.value,exMode:el.exMode.value==="custom"?"custom":"auto",exCol:el.exCol.value,
+  olOn:el.olOn.checked,olWidth:+el.olWidth.value,olCol:el.olCol.value,
+  ov:overrides
 }}
 function write(s){for(const k of KEYS){const e=el[k]; if(e.type==="checkbox")e.checked=!!s[k]; else e.value=s[k]}}
 function dims(s){
@@ -898,11 +1000,11 @@ function layout(s,W,H,seed,margin=MARGIN){
   return items;
 }
 function fitSize(s,W,H){
-  const lines=normText(s.txt).split("\n");
+  const lines=normText(s.txt).split("\n"), pad=MARGIN+fxPad(s);
   const ok=sz=>{
     const w=Math.max(0,...lines.map(l=>lineWidth(l,sz,s.space,s.boxRamp)));
     const h=(lines.length-1)*sz*s.lh/100+sz;
-    return w<=W-2*MARGIN&&h<=H-2*MARGIN;
+    return w<=W-2*pad&&h<=H-2*pad;
   };
   let lo=+el.size.min, hi=+el.size.max;
   if(!ok(lo))return lo;
@@ -911,9 +1013,9 @@ function fitSize(s,W,H){
   return Math.floor(lo);
 }
 function overflows(s,W,H){
-  const lines=normText(s.txt).split("\n");
+  const lines=normText(s.txt).split("\n"), pad=fxPad(s);
   const maxW=Math.max(0,...lines.map(l=>lineWidth(l,s.size,s.space,s.boxRamp)));
-  return maxW>W||(lines.length-1)*s.size*s.lh/100+s.size>H;
+  return maxW+2*pad>W||(lines.length-1)*s.size*s.lh/100+s.size+2*pad>H;
 }
 /* ---------- Background images: built-in templates, templates folder, user upload ---------- */
 function rng32(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
@@ -1061,15 +1163,320 @@ function drawBoxLocal(g,it){
   g.fillStyle=BOX_FILL; g.fill();
   g.lineJoin="miter"; g.miterLimit=6; g.lineWidth=Math.max(2,it.h*.075); g.strokeStyle=BOX_LINE; g.stroke();
 }
-function paint(g,items,scale,drawBg){
+/* ---------- Depth & Outline FX (pure Canvas 2D, cached per glyph) ---------- */
+function fxVec(ang,len){const r=((ang-90)*Math.PI)/180;return[Math.cos(r)*len,Math.sin(r)*len]}
+function fxHasShadow(s){return !!(s&&s.shOn&&(s.shOp||0)>0&&((s.shDist||0)>0||(s.shBlur||0)>0))}
+function fxHas3D(s){return !!(s&&(s.exDepth||0)>0)}
+function fxHasOutline(s){return !!(s&&s.olOn&&(s.olWidth||0)>0)}
+function fxActive(s){return fxHasShadow(s)||fxHas3D(s)||fxHasOutline(s)}
+function fxPad(s){
+  if(!s)return 0;
+  const ol=fxHasOutline(s)?Math.max(0,s.olWidth||0):0;
+  const dp=fxHas3D(s)?Math.max(0,s.exDepth||0):0;
+  const sh=fxHasShadow(s)?Math.max(0,s.shDist||0)+Math.max(0,s.shBlur||0)*1.5:0;
+  return Math.ceil(ol+dp+sh);
+}
+function fxMatchPreset(s){
+  if(!fxActive(s)&&!s.shOn&&!s.olOn)return"flat";
+  for(const [id,p] of Object.entries(FX_PRESETS)){
+    if(id==="flat")continue;
+    let ok=true;
+    for(const k of Object.keys(p)){
+      if(k==="shCol"||k==="olCol"){
+        if(String(s[k]).toLowerCase()!==String(p[k]).toLowerCase()){ok=false;break}
+      }else if(s[k]!==p[k]){ok=false;break}
+    }
+    if(ok)return id;
+  }
+  return"";
+}
+function parseHex(h){
+  const m=/^#?([0-9a-f]{6})$/i.exec(h||"");
+  if(!m)return[26,26,46];
+  const n=parseInt(m[1],16);
+  return[(n>>16)&255,(n>>8)&255,n&255];
+}
+function shadeHex(h,mult){
+  const [r,g,b]=parseHex(h);
+  const cl=v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0");
+  return"#"+cl(r*mult)+cl(g*mult)+cl(b*mult);
+}
+function lruSet(map,key,val,max){
+  if(map.has(key))map.delete(key);
+  map.set(key,val);
+  if(map.size>max){const first=map.keys().next().value;map.delete(first)}
+}
+const fxMetaCache=new Map(), fxTintCache=new Map(), fxOutlineCache=new Map();
+function clearFxCaches(){fxMetaCache.clear();fxTintCache.clear();fxOutlineCache.clear()}
+function getGlyphMeta(key){
+  const ck=theme+"|"+key;
+  if(fxMetaCache.has(ck)){const v=fxMetaCache.get(ck);lruSet(fxMetaCache,ck,v,260);return v}
+  const img=images[key]; if(!img)return null;
+  const w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+  if(!w||!h)return null;
+  const mask=document.createElement("canvas"); mask.width=w; mask.height=h;
+  const mg=mask.getContext("2d",{willReadFrequently:true});
+  mg.drawImage(img,0,0,w,h);
+  try{
+    const id=mg.getImageData(0,0,w,h), dd=id.data;
+    for(let i=0;i<dd.length;i+=4){
+      const a=dd[i+3];
+      dd[i]=255; dd[i+1]=255; dd[i+2]=255;
+      dd[i+3]=a<80?0:(a>=180?255:Math.round((a-80)/100*255));
+    }
+    mg.putImageData(id,0,0);
+  }catch{
+    mg.globalCompositeOperation="source-in";
+    mg.fillStyle="#ffffff"; mg.fillRect(0,0,w,h);
+  }
+  let autoHex="#4a4a5a";
+  try{
+    const smp=document.createElement("canvas"); smp.width=24; smp.height=24;
+    const sg=smp.getContext("2d",{willReadFrequently:true});
+    sg.drawImage(img,0,0,24,24);
+    const d=sg.getImageData(0,0,24,24).data;
+    let sr=0,sgc=0,sb=0,n=0;
+    for(let i=0;i<d.length;i+=4){
+      if(d[i+3]>=120){sr+=d[i];sgc+=d[i+1];sb+=d[i+2];n++}
+    }
+    if(n>0){
+      const cl=v=>Math.max(0,Math.min(255,Math.round(v*0.58))).toString(16).padStart(2,"0");
+      autoHex="#"+cl(sr/n)+cl(sgc/n)+cl(sb/n);
+    }
+  }catch{}
+  const meta={w,h,mask,autoHex};
+  lruSet(fxMetaCache,ck,meta,260);
+  return meta;
+}
+function getTintCanvas(key,color){
+  const ck=theme+"|"+key+"|"+color.toLowerCase();
+  if(fxTintCache.has(ck)){const v=fxTintCache.get(ck);lruSet(fxTintCache,ck,v,160);return v}
+  const meta=getGlyphMeta(key); if(!meta)return null;
+  const cv=document.createElement("canvas"); cv.width=meta.w; cv.height=meta.h;
+  const tg=cv.getContext("2d");
+  tg.drawImage(meta.mask,0,0);
+  tg.globalCompositeOperation="source-in";
+  tg.fillStyle=color; tg.fillRect(0,0,meta.w,meta.h);
+  lruSet(fxTintCache,ck,cv,160);
+  return cv;
+}
+function getOutlineCanvas(key,rSrc,color){
+  const r=Math.max(1,Math.min(64,Math.round(rSrc)));
+  const ck=theme+"|"+key+"|"+r+"|"+color.toLowerCase();
+  if(fxOutlineCache.has(ck)){const v=fxOutlineCache.get(ck);lruSet(fxOutlineCache,ck,v,120);return v}
+  const meta=getGlyphMeta(key); if(!meta)return null;
+  const pad=r+2;
+  const cv=document.createElement("canvas"); cv.width=meta.w+pad*2; cv.height=meta.h+pad*2;
+  const og=cv.getContext("2d");
+  og.drawImage(meta.mask,pad,pad);
+  const ringStep=Math.max(1.5,Math.min(2.5,r/3));
+  for(let rr=ringStep;rr<r;rr+=ringStep){
+    const n=Math.max(12,Math.min(48,Math.ceil(2*Math.PI*rr/1.5)));
+    for(let i=0;i<n;i++){const a=i/n*Math.PI*2;og.drawImage(meta.mask,pad+Math.cos(a)*rr,pad+Math.sin(a)*rr)}
+  }
+  const nOuter=Math.max(16,Math.min(64,Math.ceil(2*Math.PI*r/1.2)));
+  for(let i=0;i<nOuter;i++){const a=i/nOuter*Math.PI*2;og.drawImage(meta.mask,pad+Math.cos(a)*r,pad+Math.sin(a)*r)}
+  og.globalCompositeOperation="source-in";
+  og.fillStyle=color; og.fillRect(0,0,cv.width,cv.height);
+  const res={cv,pad,w:meta.w,h:meta.h};
+  lruSet(fxOutlineCache,ck,res,120);
+  return res;
+}
+const _fxCv=document.createElement("canvas"), _fxCtx=_fxCv.getContext("2d");
+const _shCv=document.createElement("canvas"), _shCtx=_shCv.getContext("2d");
+function ensureScratch(cv,w,h){
+  const iw=Math.max(1,Math.ceil(w)), ih=Math.max(1,Math.ceil(h));
+  if(cv.width<iw)cv.width=iw;
+  if(cv.height<ih)cv.height=ih;
+}
+function drawBoxShape(g,it,fill,strokeColor,extraPad){
+  const p=boxPoints(it);
+  g.beginPath(); g.moveTo(p[0][0],p[0][1]); for(let i=1;i<4;i++)g.lineTo(p[i][0],p[i][1]); g.closePath();
+  g.fillStyle=fill; g.fill();
+  g.lineJoin=extraPad>0?"round":"miter"; g.miterLimit=6;
+  g.lineWidth=Math.max(2,it.h*.075)+extraPad*2;
+  g.strokeStyle=strokeColor; g.stroke();
+}
+function drawGlyphMaskAt(g,it,scale,tx,ty,color){
+  const c=Math.cos(it.a)*scale, sn=Math.sin(it.a)*scale;
+  g.setTransform(c,sn,-sn,c,tx,ty);
+  if(it.box){drawBoxShape(g,it,color,color,0);return}
+  const key=it.bk||it.ch;
+  const src=color==="#ffffff"?(getGlyphMeta(key)&&getGlyphMeta(key).mask):getTintCanvas(key,color);
+  if(src)g.drawImage(src,-it.w/2,-it.h/2,it.w,it.h);
+}
+function drawGlyphOutlineAt(g,it,scale,tx,ty,olPx,color){
+  const c=Math.cos(it.a)*scale, sn=Math.sin(it.a)*scale;
+  g.setTransform(c,sn,-sn,c,tx,ty);
+  if(it.box){drawBoxShape(g,it,color,color,olPx/Math.max(0.0001,scale));return}
+  const key=it.bk||it.ch, meta=getGlyphMeta(key); if(!meta)return;
+  const rSrc=olPx*(meta.w/Math.max(1,it.w*scale));
+  const ol=getOutlineCanvas(key,rSrc,color); if(!ol)return;
+  const sx=it.w/ol.w, sy=it.h/ol.h;
+  g.drawImage(ol.cv,-it.w/2-ol.pad*sx,-it.h/2-ol.pad*sy,ol.cv.width*sx,ol.cv.height*sy);
+}
+function itemFxBox(it,scale,exDx,exDy,padPx){
+  const ca=Math.abs(Math.cos(it.a)), sa=Math.abs(Math.sin(it.a));
+  const hw=(it.w*ca+it.h*sa)*scale/2;
+  const hh=(it.w*sa+it.h*ca)*scale/2;
+  const sb=it.box?Math.max(2,it.h*.075)*scale*0.6:0;
+  const x0=Math.floor(Math.min(0,exDx)-hw-sb-padPx-3);
+  const y0=Math.floor(Math.min(0,exDy)-hh-sb-padPx-3);
+  const x1=Math.ceil(Math.max(0,exDx)+hw+sb+padPx+3);
+  const y1=Math.ceil(Math.max(0,exDy)+hh+sb+padPx+3);
+  return{x0,y0,w:x1-x0,h:y1-y0};
+}
+function paint(g,items,scale,drawBg,fx){
   const cv=g.canvas;
   g.setTransform(1,0,0,1,0,0);
   g.clearRect(0,0,cv.width,cv.height);
   if(drawBg)drawBg(g);
   g.imageSmoothingEnabled=true; g.imageSmoothingQuality="high";
-  for(const it of items){
-    if(it.w<=0||(it.al!==undefined&&it.al<=0))continue;
-    const img=it.box?null:images[it.bk||it.ch]; if(!it.box&&!img)continue;
+  const hasSh=fxHasShadow(fx), has3D=fxHas3D(fx), hasOl=fxHasOutline(fx);
+  if(!hasSh&&!has3D&&!hasOl){
+    for(const it of items){
+      if(it.w<=0||(it.al!==undefined&&it.al<=0))continue;
+      const img=it.box?null:images[it.bk||it.ch]; if(!it.box&&!img)continue;
+      const c=Math.cos(it.a)*scale, s=Math.sin(it.a)*scale;
+      g.setTransform(c,s,-s,c,it.cx*scale,it.cy*scale);
+      g.globalAlpha=it.al===undefined?1:it.al;
+      if(it.box)drawBoxLocal(g,it); else g.drawImage(img,-it.w/2,-it.h/2,it.w,it.h);
+    }
+    g.globalAlpha=1; g.setTransform(1,0,0,1,0,0);
+    return;
+  }
+  const exLen=has3D?fx.exDepth*scale:0;
+  const [exDx,exDy]=has3D?fxVec(fx.shAng,exLen):[0,0];
+  const exSteps=has3D?Math.max(1,Math.min(48,Math.ceil(exLen*1.1))):0;
+  const olPx=hasOl?fx.olWidth*scale:0;
+  const olSteps=hasOl&&has3D?Math.max(1,Math.min(28,Math.ceil(exLen/Math.max(1.5,olPx*0.35)))):0;
+  const [shDx,shDy]=hasSh?fxVec(fx.shAng,fx.shDist*scale):[0,0];
+  const blurPx=hasSh?Math.max(0,fx.shBlur*scale):0;
+  const shAlpha=hasSh?fx.shOp/100:0;
+  const canFilter=typeof _shCtx.filter==="string";
+  const valid=items.filter(it=>it.w>0&&(it.al===undefined||it.al>0)&&(it.box||images[it.bk||it.ch]));
+
+  // Pass 1: Shadow (global direction, behind everything)
+  if(hasSh){
+    for(const it of valid){
+      const al=(it.al===undefined?1:it.al)*shAlpha;
+      const bx=itemFxBox(it,scale,exDx,exDy,olPx);
+      ensureScratch(_fxCv,bx.w,bx.h);
+      _fxCtx.setTransform(1,0,0,1,0,0);
+      _fxCtx.globalCompositeOperation="source-over";
+      _fxCtx.clearRect(0,0,_fxCv.width,_fxCv.height);
+      _fxCtx.imageSmoothingEnabled=true; _fxCtx.imageSmoothingQuality="high";
+      if(hasOl){
+        const st=has3D?olSteps:0;
+        for(let i=st;i>=0;i--){
+          const t=st?i/st:0;
+          drawGlyphOutlineAt(_fxCtx,it,scale,-bx.x0+exDx*t,-bx.y0+exDy*t,olPx,"#ffffff");
+        }
+      }else{
+        const st=has3D?exSteps:0;
+        for(let i=st;i>=0;i--){
+          const t=st?i/st:0;
+          drawGlyphMaskAt(_fxCtx,it,scale,-bx.x0+exDx*t,-bx.y0+exDy*t,"#ffffff");
+        }
+      }
+      _fxCtx.setTransform(1,0,0,1,0,0);
+      _fxCtx.globalCompositeOperation="source-in";
+      _fxCtx.fillStyle=fx.shCol;
+      _fxCtx.fillRect(0,0,bx.w,bx.h);
+      _fxCtx.globalCompositeOperation="source-over";
+      g.setTransform(1,0,0,1,0,0);
+      g.globalAlpha=al;
+      if(blurPx<=0.25){
+        g.drawImage(_fxCv,0,0,bx.w,bx.h,it.cx*scale+bx.x0+shDx,it.cy*scale+bx.y0+shDy,bx.w,bx.h);
+      }else{
+        const bPad=Math.ceil(blurPx*3)+8;
+        const sw=bx.w+bPad*2, sh=bx.h+bPad*2;
+        ensureScratch(_shCv,sw,sh);
+        _shCtx.setTransform(1,0,0,1,0,0);
+        _shCtx.clearRect(0,0,_shCv.width,_shCv.height);
+        if(canFilter){
+          _shCtx.filter=`blur(${blurPx.toFixed(2)}px)`;
+          _shCtx.drawImage(_fxCv,0,0,bx.w,bx.h,bPad,bPad,bx.w,bx.h);
+          _shCtx.filter="none";
+        }else{
+          const shift=sw+200;
+          _shCtx.shadowColor=fx.shCol;
+          _shCtx.shadowBlur=blurPx;
+          _shCtx.shadowOffsetX=shift;
+          _shCtx.shadowOffsetY=0;
+          _shCtx.drawImage(_fxCv,0,0,bx.w,bx.h,bPad-shift,bPad,bx.w,bx.h);
+          _shCtx.shadowColor="transparent";
+          _shCtx.shadowBlur=0;
+          _shCtx.shadowOffsetX=0;
+        }
+        g.drawImage(_shCv,0,0,sw,sh,it.cx*scale+bx.x0-bPad+shDx,it.cy*scale+bx.y0-bPad+shDy,sw,sh);
+      }
+    }
+  }
+
+  // Pass 2: White Sticker Outline (wraps glyph + 3D)
+  if(hasOl){
+    for(const it of valid){
+      const al=it.al===undefined?1:it.al;
+      if(has3D&&al<0.999){
+        const bx=itemFxBox(it,scale,exDx,exDy,olPx);
+        ensureScratch(_fxCv,bx.w,bx.h);
+        _fxCtx.setTransform(1,0,0,1,0,0);
+        _fxCtx.globalCompositeOperation="source-over";
+        _fxCtx.clearRect(0,0,_fxCv.width,_fxCv.height);
+        for(let i=olSteps;i>=0;i--){
+          const t=i/olSteps;
+          drawGlyphOutlineAt(_fxCtx,it,scale,-bx.x0+exDx*t,-bx.y0+exDy*t,olPx,fx.olCol);
+        }
+        g.setTransform(1,0,0,1,0,0);
+        g.globalAlpha=al;
+        g.drawImage(_fxCv,0,0,bx.w,bx.h,it.cx*scale+bx.x0,it.cy*scale+bx.y0,bx.w,bx.h);
+      }else{
+        g.globalAlpha=al;
+        if(has3D){
+          for(let i=olSteps;i>=0;i--){
+            const t=i/olSteps;
+            drawGlyphOutlineAt(g,it,scale,it.cx*scale+exDx*t,it.cy*scale+exDy*t,olPx,fx.olCol);
+          }
+        }else{
+          drawGlyphOutlineAt(g,it,scale,it.cx*scale,it.cy*scale,olPx,fx.olCol);
+        }
+      }
+    }
+  }
+
+  // Pass 3: 3D Extrusion (back-to-front with smooth source-in gradient shading)
+  if(has3D){
+    for(const it of valid){
+      const al=it.al===undefined?1:it.al;
+      const baseHex=fx.exMode==="custom"?fx.exCol:(it.box?shadeHex(BOX_LINE,0.62):(getGlyphMeta(it.bk||it.ch)?.autoHex||"#4a4a5a"));
+      const bx=itemFxBox(it,scale,exDx,exDy,0);
+      ensureScratch(_fxCv,bx.w,bx.h);
+      _fxCtx.setTransform(1,0,0,1,0,0);
+      _fxCtx.globalCompositeOperation="source-over";
+      _fxCtx.clearRect(0,0,_fxCv.width,_fxCv.height);
+      _fxCtx.imageSmoothingEnabled=true; _fxCtx.imageSmoothingQuality="high";
+      for(let i=exSteps;i>=1;i--){
+        const t=i/exSteps;
+        drawGlyphMaskAt(_fxCtx,it,scale,-bx.x0+exDx*t,-bx.y0+exDy*t,"#ffffff");
+      }
+      _fxCtx.setTransform(1,0,0,1,0,0);
+      _fxCtx.globalCompositeOperation="source-in";
+      const grad=_fxCtx.createLinearGradient(-bx.x0+exDx,-bx.y0+exDy,-bx.x0,-bx.y0);
+      grad.addColorStop(0,shadeHex(baseHex,0.72));
+      grad.addColorStop(1,shadeHex(baseHex,1.12));
+      _fxCtx.fillStyle=grad;
+      _fxCtx.fillRect(0,0,bx.w,bx.h);
+      _fxCtx.globalCompositeOperation="source-over";
+      g.setTransform(1,0,0,1,0,0);
+      g.globalAlpha=al;
+      g.drawImage(_fxCv,0,0,bx.w,bx.h,it.cx*scale+bx.x0,it.cy*scale+bx.y0,bx.w,bx.h);
+    }
+  }
+
+  // Pass 4: Front glyph (untouched original paper-cut raster texture)
+  for(const it of valid){
+    const img=it.box?null:images[it.bk||it.ch];
     const c=Math.cos(it.a)*scale, s=Math.sin(it.a)*scale;
     g.setTransform(c,s,-s,c,it.cx*scale,it.cy*scale);
     g.globalAlpha=it.al===undefined?1:it.al;
@@ -1091,7 +1498,7 @@ function render(){
   if(canvas.width!==P||canvas.height!==Ph){canvas.width=P;canvas.height=Ph}
   const items=layout(s,W,H,seed0);
   const bgFn=s.transparent?null:(layer=>g=>g.drawImage(layer,0,0))(bgLayer(s,W,H,P,Ph));
-  paint(ctx,items,P/W,bgFn);
+  paint(ctx,items,P/W,bgFn,s);
   lastItems=items; lastW=W; lastH=H;
   if(sel!=null){
     const it=items.find(i=>i.ci===sel);
@@ -1104,6 +1511,14 @@ function updateUI(s,items,W,H){
   $("sizeOut").value=s.size; $("spaceOut").value=s.space; $("lhOut").value=s.lh+"%";
   $("rotOut").value=s.rot+"°"; $("randOut").value=s.rand; $("boxRampOut").value=s.boxRamp+"%";
   $("imgZoomOut").value=s.imgZoom+"%"; $("imgXOut").value=s.imgX+"%"; $("imgYOut").value=s.imgY+"%"; $("imgDimOut").value=s.imgDim+"%";
+  $("shAngOut").value=s.shAng+"°"; $("shDistOut").value=s.shDist; $("shBlurOut").value=s.shBlur; $("shOpOut").value=s.shOp+"%";
+  $("exDepthOut").value=s.exDepth+" px"; $("olWidthOut").value=s.olWidth+" px";
+  $("shFields").hidden=!s.shOn;
+  $("exFields").hidden=!(s.exDepth>0);
+  $("exColRow").hidden=s.exMode!=="custom";
+  $("olFields").hidden=!s.olOn;
+  const activePreset=fxMatchPreset(s);
+  for(const b of document.querySelectorAll("#fxPresets .fxchip")) b.setAttribute("aria-pressed",String(b.dataset.fx===activePreset));
   for(const r of document.querySelectorAll("input[type=range]")){
     r.style.setProperty("--p",((r.value-r.min)/(r.max-r.min)*100)+"%");
   }
@@ -1132,7 +1547,7 @@ async function renderBlob(opts={}){
   const s=read(); if(opts.cap)s.quality=Math.min(s.quality,opts.cap);
   const [W,H]=dims(s);
   const off=document.createElement("canvas"); off.width=W; off.height=H;
-  paint(off.getContext("2d"),layout(s,W,H,seed0),1,s.transparent?null:g=>drawBgInto(g,s,W,H,1));
+  paint(off.getContext("2d"),layout(s,W,H,seed0),1,s.transparent?null:g=>drawBgInto(g,s,W,H,1),s);
   return canvasBlob(off,opts.type||"image/png",opts.q);
 }
 const fx=n=>+n.toFixed(2);
@@ -1146,19 +1561,75 @@ function glyphPNG(ch){
 function buildSVG(s,items,W,H){
   const first={}, ik=it=>it.bk||it.ch, gid=it=>it.bk?"b"+it.ch.codePointAt(0):String(it.ch.codePointAt(0));
   for(const it of items) if(!it.box&&!first[ik(it)]) first[ik(it)]=it;
-  const defs=Object.keys(first).map(key=>{
+  const defsList=Object.keys(first).map(key=>{
     const it=first[key];
     const sc=it.sc||1, bw=it.w/sc, bh=it.h/sc;
     return `<image id="g-${gid(it)}" x="${fx(-bw/2)}" y="${fx(-bh/2)}" width="${fx(bw)}" height="${fx(bh)}" xlink:href="${glyphPNG(key)}"/>`;
-  }).join("");
-  const uses=items.map(it=>{
-    const tf=`translate(${fx(it.cx)} ${fx(it.cy)}) rotate(${fx(it.a*180/Math.PI)})`;
+  });
+  const usesOf=(dx,dy,forceColor)=>items.map(it=>{
+    const tf=`translate(${fx(it.cx+dx)} ${fx(it.cy+dy)}) rotate(${fx(it.a*180/Math.PI)})`;
     if(it.box){
       const pts=boxPoints(it).map(p=>fx(p[0])+","+fx(p[1])).join(" ");
-      return `<polygon points="${pts}" fill="${BOX_FILL}" stroke="${BOX_LINE}" stroke-width="${fx(Math.max(2,it.h*.075))}" stroke-linejoin="miter" transform="${tf}"/>`;
+      const fl=forceColor||BOX_FILL, st=forceColor||BOX_LINE;
+      return `<polygon points="${pts}" fill="${fl}" stroke="${st}" stroke-width="${fx(Math.max(2,it.h*.075))}" stroke-linejoin="miter" transform="${tf}"/>`;
     }
     return `<use xlink:href="#g-${gid(it)}" transform="${tf}${it.sc&&it.sc!==1?` scale(${fx(it.sc)})`:""}"/>`;
   }).join("");
+  const frontUses=usesOf(0,0,null);
+  let body=frontUses;
+  const hasSh=fxHasShadow(s), has3D=fxHas3D(s), hasOl=fxHasOutline(s);
+  if(hasSh||has3D||hasOl){
+    const pad=fxPad(s)+12;
+    const [exDx,exDy]=has3D?fxVec(s.shAng,s.exDepth):[0,0];
+    const [shDx,shDy]=hasSh?fxVec(s.shAng,s.shDist):[0,0];
+    const exSteps=has3D?Math.max(1,Math.min(24,Math.ceil(s.exDepth/1.5))):0;
+    const fBounds=`filterUnits="userSpaceOnUse" x="${fx(-pad)}" y="${fx(-pad)}" width="${fx(W+pad*2)}" height="${fx(H+pad*2)}"`;
+    // 3D duplicate layers (back-to-front, shaded via feFlood + feComposite)
+    let exLayers="";
+    const silParts=[];
+    if(has3D){
+      const shadeCount=4;
+      const exColorIds=new Map();
+      const tintFilter=hex=>{
+        if(exColorIds.has(hex))return exColorIds.get(hex);
+        const fid="fx-t-"+exColorIds.size;
+        defsList.push(`<filter id="${fid}"><feFlood flood-color="${hex}" result="fc"/><feComposite in="fc" in2="SourceAlpha" operator="in"/></filter>`);
+        exColorIds.set(hex,fid);
+        return fid;
+      };
+      for(let i=exSteps;i>=1;i--){
+        const t=i/exSteps;
+        const mult=0.72+0.40*(1-Math.round(t*(shadeCount-1))/(shadeCount-1));
+        const dx=exDx*t, dy=exDy*t;
+        const layerItems=items.map(it=>{
+          const tf=`translate(${fx(it.cx+dx)} ${fx(it.cy+dy)}) rotate(${fx(it.a*180/Math.PI)})`;
+          if(it.box){
+            const col=shadeHex(s.exMode==="custom"?s.exCol:shadeHex(BOX_LINE,0.62),mult);
+            const pts=boxPoints(it).map(p=>fx(p[0])+","+fx(p[1])).join(" ");
+            return `<polygon points="${pts}" fill="${col}" stroke="${col}" stroke-width="${fx(Math.max(2,it.h*.075))}" stroke-linejoin="miter" transform="${tf}"/>`;
+          }
+          const base=s.exMode==="custom"?s.exCol:(getGlyphMeta(it.bk||it.ch)?.autoHex||"#4a4a5a");
+          const fid=tintFilter(shadeHex(base,mult));
+          return `<use xlink:href="#g-${gid(it)}" filter="url(#${fid})" transform="${tf}${it.sc&&it.sc!==1?` scale(${fx(it.sc)})`:""}"/>`;
+        }).join("");
+        exLayers+=`<g>${layerItems}</g>`;
+        silParts.push(usesOf(dx,dy,"#ffffff"));
+      }
+    }
+    silParts.push(usesOf(0,0,hasOl?"#ffffff":null));
+    const silGroup=`<g id="fx-sil">${silParts.join("")}</g>`;
+    let under="";
+    if(hasOl){
+      defsList.push(`<filter id="fx-ol" ${fBounds}><feMorphology in="SourceAlpha" operator="dilate" radius="${fx(s.olWidth)}" result="dil"/><feFlood flood-color="${s.olCol}" result="fc"/><feComposite in="fc" in2="dil" operator="in" result="ol"/><feMerge><feMergeNode in="ol"/></feMerge></filter>`);
+    }
+    if(hasSh){
+      defsList.push(`<filter id="fx-sh" ${fBounds}><feDropShadow dx="${fx(shDx)}" dy="${fx(shDy)}" stdDeviation="${fx(s.shBlur/2)}" flood-color="${s.shCol}" flood-opacity="${fx(s.shOp/100)}"/></filter>`);
+    }
+    if(hasSh&&hasOl)under=`<g filter="url(#fx-sh)"><g filter="url(#fx-ol)">${silGroup}</g></g>`;
+    else if(hasSh)under=`<g filter="url(#fx-sh)">${silGroup}</g>`;
+    else if(hasOl)under=`<g filter="url(#fx-ol)">${silGroup}</g>`;
+    body=under+exLayers+frontUses;
+  }
   let bg="";
   if(!s.transparent){
     if(bgSource(s)){
@@ -1167,7 +1638,7 @@ function buildSVG(s,items,W,H){
       bg=`<image width="${W}" height="${H}" xlink:href="${c.toDataURL("image/jpeg",.92)}"/>`;
     }else bg=`<rect width="${W}" height="${H}" fill="${s.bg}"/>`;
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defs}</defs>${bg}${uses}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${defsList.join("")}</defs>${bg}${body}</svg>`;
 }
 function download(blob,name){
   const a=document.createElement("a");
@@ -1281,27 +1752,32 @@ function stickerGroups(items,mode){
   }));
 }
 /* Draws one group of glyphs, with the same arrangement as the preview, on a transparent canvas. */
-function renderSticker(group,fmt){
+function renderSticker(group,fmt,fx){
   let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
   for(const it of group.items){
-    const c=Math.cos(it.a), s=Math.sin(it.a);
+    const c=Math.cos(it.a), s=Math.sin(it.a), sb=it.box?Math.max(2,it.h*.075)/2:0;
     for(const [dx,dy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
-      const lx=dx*it.w/2, ly=dy*it.h/2, px=it.cx+lx*c-ly*s, py=it.cy+lx*s+ly*c;
+      const lx=dx*(it.w/2+sb), ly=dy*(it.h/2+sb), px=it.cx+lx*c-ly*s, py=it.cy+lx*s+ly*c;
       x0=Math.min(x0,px);y0=Math.min(y0,py);x1=Math.max(x1,px);y1=Math.max(y1,py);
     }
   }
-  const bw=x1-x0, bh=y1-y0;
+  const ol=fxHasOutline(fx)?fx.olWidth:0;
+  const [exDx,exDy]=fxHas3D(fx)?fxVec(fx.shAng,fx.exDepth):[0,0];
+  const [shDx,shDy]=fxHasShadow(fx)?fxVec(fx.shAng,fx.shDist):[0,0];
+  const bPad=fxHasShadow(fx)?fx.shBlur*1.5:0;
+  const pR=Math.ceil(Math.max(ol,exDx+ol,shDx+ol+bPad,exDx+shDx+ol+bPad));
+  const pL=Math.ceil(Math.max(ol,-exDx+ol,-shDx+ol+bPad,-exDx-shDx+ol+bPad));
+  const pB=Math.ceil(Math.max(ol,exDy+ol,shDy+ol+bPad,exDy+shDy+ol+bPad));
+  const pT=Math.ceil(Math.max(ol,-exDy+ol,-shDy+ol+bPad,-exDy-shDy+ol+bPad));
+  x0-=pL; x1+=pR; y0-=pT; y1+=pB;
+  const bw=Math.max(1,x1-x0), bh=Math.max(1,y1-y0);
   let cw,chh,k,ox,oy;
   if(fmt==="trim"){const pad=Math.max(24,.04*Math.max(bw,bh));k=1;cw=Math.ceil(bw+2*pad);chh=Math.ceil(bh+2*pad);ox=oy=pad}
   else{k=Math.min(480/bw,480/bh);cw=chh=512;ox=(512-bw*k)/2;oy=(512-bh*k)/2}
   const cv=document.createElement("canvas"); cv.width=cw; cv.height=chh;
-  const g=cv.getContext("2d"); g.imageSmoothingEnabled=true; g.imageSmoothingQuality="high";
-  for(const it of group.items){
-    const img=it.box?null:images[it.bk||it.ch]; if(!it.box&&!img)continue;
-    const c=Math.cos(it.a)*k, s=Math.sin(it.a)*k;
-    g.setTransform(c,s,-s,c,(it.cx-x0)*k+ox,(it.cy-y0)*k+oy);
-    if(it.box)drawBoxLocal(g,it); else g.drawImage(img,-it.w/2,-it.h/2,it.w,it.h);
-  }
+  const g=cv.getContext("2d");
+  const shifted=group.items.map(it=>({...it,cx:it.cx-x0+ox/k,cy:it.cy-y0+oy/k}));
+  paint(g,shifted,k,null,fx);
   return cv;
 }
 async function encodeUnder(cv,type,limit){
@@ -1318,7 +1794,7 @@ async function makeStickers(){
   for(let i=0;i<groups.length;i++){
     toast(`${T("busySt")} ${i+1}/${groups.length}`,0);
     if(i%4===0)await frame();
-    const cv=renderSticker(groups[i],s.stFmt);
+    const cv=renderSticker(groups[i],s.stFmt,s);
     const blob=s.stFmt==="wa"&&webpOK?await encodeUnder(cv,"image/webp",100000):await canvasBlob(cv,"image/png");
     files.push({name:`${groups[i].name}.${blob.type==="image/webp"?"webp":"png"}`,data:new Uint8Array(await blob.arrayBuffer())});
   }
@@ -1439,6 +1915,9 @@ const unb64u=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,"+"
 function encodeState(){
   const s=read(), o={t:s.txt,z:s.size,sp:s.space,lh:s.lh,r:s.rot,ra:s.rand,bg:s.bg,q:s.quality,ar:s.ratio,tr:s.transparent?1:0,c:s.center?1:0,sd:seed0,th:s.theme,br:s.boxRamp};
   if(s.bgImg&&s.bgImg!=="user"){o.bi=s.bgImg;o.if=s.imgFit;o.iz=s.imgZoom;o.ix=s.imgX;o.iy=s.imgY;o.id=s.imgDim}
+  if(fxMatchPreset(s)!=="flat"){
+    o.fx={s:s.shOn?1:0,a:s.shAng,d:s.shDist,b:s.shBlur,o:s.shOp,c:s.shCol,e:s.exDepth,m:s.exMode,ec:s.exCol,l:s.olOn?1:0,w:s.olWidth,lc:s.olCol};
+  }
   const ov={}; for(const k of Object.keys(overrides)){const v=overrides[k];ov[k]=[v.dx,v.dy,v.rot,v.sc]}
   if(Object.keys(ov).length)o.ov=ov;
   return b64u(JSON.stringify(o));
@@ -1460,6 +1939,14 @@ function decodeState(code){
     if(typeof o.bi==="string"&&/^(tpl|ext):[\w-]+$/.test(o.bi)){
       s.bgImg=o.bi; s.imgFit=o.if==="contain"?"contain":"cover";
       s.imgZoom=num(o.iz,100,300,100); s.imgX=num(o.ix,0,100,50); s.imgY=num(o.iy,0,100,50); s.imgDim=num(o.id,0,80,0);
+    }
+    if(o.fx&&typeof o.fx==="object"){
+      const f=o.fx;
+      const hx=(v,def)=>/^#[0-9a-f]{6}$/i.test(v||"")?v.toLowerCase():def;
+      s.shOn=!!f.s; s.shAng=num(f.a,0,360,DEFAULTS.shAng); s.shDist=num(f.d,0,60,DEFAULTS.shDist);
+      s.shBlur=num(f.b,0,40,DEFAULTS.shBlur); s.shOp=num(f.o,0,100,DEFAULTS.shOp); s.shCol=hx(f.c,DEFAULTS.shCol);
+      s.exDepth=num(f.e,0,40,DEFAULTS.exDepth); s.exMode=f.m==="custom"?"custom":"auto"; s.exCol=hx(f.ec,DEFAULTS.exCol);
+      s.olOn=!!f.l; s.olWidth=num(f.w,0,24,DEFAULTS.olWidth); s.olCol=hx(f.lc,DEFAULTS.olCol);
     }
     return{s,ov:cleanOv(o.ov),seed:Number.isFinite(+o.sd)?(+o.sd)>>>0:1};
   }catch{return null}
@@ -1533,7 +2020,7 @@ function startPreview(){
   let i=0;
   const tick=()=>{
     const f=frames[i%frames.length]; i++;
-    paint(ctx,animItems(items,s,f.spec),P/W,bgFn);
+    paint(ctx,animItems(items,s,f.spec),P/W,bgFn,s);
     animTimer=setTimeout(tick,f.delay*10);
   };
   animTimer=setTimeout(tick,0); updatePreviewBtn();
@@ -1603,7 +2090,7 @@ async function makeGif(){
   let bgCv=null;
   if(!trans){bgCv=document.createElement("canvas");bgCv.width=gw;bgCv.height=gh;drawBgInto(bgCv.getContext("2d"),s,W,H,k)}
   const bgFn=bgCv?gg=>gg.drawImage(bgCv,0,0):null;
-  const grab=f=>{paint(g,animItems(items,s,f.spec),k,bgFn);return g.getImageData(0,0,gw,gh).data};
+  const grab=f=>{paint(g,animItems(items,s,f.spec),k,bgFn,s);return g.getImageData(0,0,gw,gh).data};
   // pass 1: colour histogram
   const cnt=new Float64Array(HBITS), sr=new Float64Array(HBITS), sg=new Float64Array(HBITS), sb=new Float64Array(HBITS);
   for(let f=0;f<frames.length;f++){
@@ -1917,9 +2404,20 @@ function applyLang(){
 $("controls").addEventListener("input",e=>{
   if(e.target.id==="bg")syncSwatches();
   if(e.target.id==="txt")onTextChange();
+  if(e.target.id==="shOn"&&el.shOn.checked&&+el.shDist.value===0&&+el.shBlur.value===0){el.shDist.value=10;el.shBlur.value=14}
+  if(e.target.id==="olOn"&&el.olOn.checked&&+el.olWidth.value===0){el.olWidth.value=12}
   if(e.target.id==="ratio"){
     const s=read(), [W,H]=dims(s);
     if(overflows(s,W,H)) el.size.value=fitSize(s,W,H);
+  }
+  schedule(); scheduleSave();
+});
+$("fxPresets").addEventListener("click",e=>{
+  const b=e.target.closest(".fxchip"); if(!b)return;
+  const p=FX_PRESETS[b.dataset.fx]; if(!p)return;
+  for(const k of Object.keys(p)){
+    const ctrl=el[k]; if(!ctrl)continue;
+    if(ctrl.type==="checkbox")ctrl.checked=!!p[k]; else ctrl.value=p[k];
   }
   schedule(); scheduleSave();
 });
@@ -1955,7 +2453,7 @@ $("regen").onclick=()=>{
   layoutHero(); heroPlay();
 };
 $("reset").onclick=()=>{
-  write(DEFAULTS); seed0=1; clearUser(); overrides={}; sel=null; lastNorm=normText(DEFAULTS.txt); fixStickerFormat(); syncSwatches(); syncBg(); syncDock(); schedule();
+  write(DEFAULTS); clearFxCaches(); seed0=1; clearUser(); overrides={}; sel=null; lastNorm=normText(DEFAULTS.txt); fixStickerFormat(); syncSwatches(); syncBg(); syncDock(); schedule();
   try{localStorage.removeItem(STORE)}catch{}
   if(theme!=="paper")setTheme("paper"); else{layoutHero(); heroPlay()}
   toast(T("resetDone"));
