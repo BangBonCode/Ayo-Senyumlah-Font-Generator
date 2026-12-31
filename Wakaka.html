@@ -3123,9 +3123,9 @@ function init() {
  prompt("Salin tautan:", link);
  }
  });
-
 function showDlMenu(){
   const old = $("dlMenu"); if (old) old.remove();
+  const isEN = state && state.lang === "en";
   const hasWebp = (() => {
     try { return document.createElement("canvas").toDataURL("image/webp").startsWith("data:image/webp"); }
     catch (_) { return false; }
@@ -3136,6 +3136,32 @@ function showDlMenu(){
   const cache = {};
   let closed = false;
 
+  const t = isEN ? {
+    title: "Choose Download Format",
+    subTrans: "Transparent background active (PNG recommended)",
+    subFull: `${ew} × ${eh} px • Full resolution`,
+    inApp: `<b>Opened in an in-app browser.</b> Downloads are often blocked here. Tap the menu (<b>⋮</b>) at the top → <b>Open in Chrome</b> so the file saves properly.`,
+    calc: "Calculating...",
+    pngDesc: "Lossless • Supports transparency",
+    webpBadge: "SMALLER",
+    webpDesc: "HD 92% • Much smaller file size",
+    jpgDesc: "HD 92% • Compatible everywhere",
+    cancel: "Cancel",
+    saved: (ext, sz) => `Saved ${ext} (${sz})`
+  } : {
+    title: "Pilih Format Unduhan",
+    subTrans: "Background transparan aktif (disarankan PNG)",
+    subFull: `${ew} × ${eh} px • Resolusi penuh`,
+    inApp: `<b>Terbuka di browser aplikasi.</b> Unduhan sering diblokir di sini. Ketuk titik tiga (<b>⋮</b>) di pojok atas → <b>Buka di Chrome</b> agar file langsung tersimpan.`,
+    calc: "Menghitung...",
+    pngDesc: "Lossless • Mendukung transparan",
+    webpBadge: "HEMAT",
+    webpDesc: "HD 92% • Ukuran jauh lebih kecil",
+    jpgDesc: "HD 92% • Kompatibel semua aplikasi",
+    cancel: "Batal",
+    saved: (ext, sz) => `Tersimpan ${ext} (${sz})`
+  };
+
   const fmtSize = bytes => {
     if (bytes < 1048576) return `${(bytes / 1024).toFixed(0)} KB`;
     return `${(bytes / 1048576).toFixed(2)} MB`;
@@ -3143,35 +3169,35 @@ function showDlMenu(){
 
   const ov = document.createElement("div");
   ov.id = "dlMenu";
-  ov.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,62,98,.68);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:16px";
+  ov.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(11,34,57,.65);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:16px";
   ov.innerHTML = `
     <div style="background:#ffffff;color:#0b2239;border:2px solid #0b2239;border-radius:16px;padding:18px;width:100%;max-width:304px;font-family:inherit;box-shadow:4px 4px 0 rgba(11,34,57,.45)">
-      <div style="font-weight:800;font-size:16px;letter-spacing:-.01em;margin-bottom:4px">Pilih Format Unduhan</div>
-      <div style="font-size:12px;color:#4a6075;margin-bottom:14px">${isTrans ? "Background transparan aktif (disarankan PNG)" : `${ew} × ${eh} px • Resolusi penuh`}</div>
-            ${isInApp ? `<div style="font-size:11.5px;line-height:1.4;color:#7a3e00;background:#fff5d6;border:1.5px solid #e0a800;border-radius:10px;padding:8px 10px;margin-bottom:12px"><b>Terbuka di browser aplikasi.</b> Unduhan sering diblokir di sini. Ketuk titik tiga (<b>⋮</b>) di pojok atas → <b>Buka di Chrome</b> agar file langsung tersimpan.</div>` : ""}
+      <div style="font-weight:800;font-size:16px;letter-spacing:-.01em;margin-bottom:4px">${t.title}</div>
+      <div style="font-size:12px;color:#4a6075;margin-bottom:14px">${isTrans ? t.subTrans : t.subFull}</div>
+      ${isInApp ? `<div style="font-size:11.5px;line-height:1.4;color:#7a3e00;background:#fff5d6;border:1.5px solid #e0a800;border-radius:10px;padding:8px 10px;margin-bottom:12px">${t.inApp}</div>` : ""}
       <div style="display:flex;flex-direction:column;gap:9px">
         <button data-fmt="png" style="padding:11px 13px;border-radius:12px;border:1.5px solid #0b2239;background:#f4f8fc;color:#0b2239;text-align:left;cursor:pointer;box-shadow:0 2px 0 #0b2239">
           <div style="display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px">
             <span>PNG</span>
-            <span data-sz="png" style="font-size:11.5px;font-weight:700;color:#4a6075">Menghitung...</span>
+            <span data-sz="png" style="font-size:11.5px;font-weight:700;color:#4a6075">${t.calc}</span>
           </div>
-          <div style="font-size:11.5px;color:#4a6075;margin-top:1px">Lossless • Mendukung transparan</div>
+          <div style="font-size:11.5px;color:#4a6075;margin-top:1px">${t.pngDesc}</div>
         </button>
         ${hasWebp ? `<button data-fmt="webp" style="padding:11px 13px;border-radius:12px;border:1.5px solid #0b2239;background:#0052ff;color:#fff;text-align:left;cursor:pointer;box-shadow:0 2px 0 #0b2239">
           <div style="display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px">
-            <span>WebP <span style="font-size:10px;font-weight:800;background:#e5ff00;color:#0b2239;padding:1px 6px;border-radius:99px;margin-left:4px;vertical-align:middle">HEMAT</span></span>
-            <span data-sz="webp" style="font-size:11.5px;font-weight:700;color:#e5ff00">Menghitung...</span>
+            <span>WebP <span style="font-size:10px;font-weight:800;background:#e5ff00;color:#0b2239;padding:1px 6px;border-radius:99px;margin-left:4px;vertical-align:middle">${t.webpBadge}</span></span>
+            <span data-sz="webp" style="font-size:11.5px;font-weight:700;color:#e5ff00">${t.calc}</span>
           </div>
-          <div style="font-size:11.5px;color:#dce8ff;margin-top:1px">HD 92% • Ukuran jauh lebih kecil</div>
+          <div style="font-size:11.5px;color:#dce8ff;margin-top:1px">${t.webpDesc}</div>
         </button>` : ""}
         <button data-fmt="jpg" style="padding:11px 13px;border-radius:12px;border:1.5px solid #0b2239;background:#f4f8fc;color:#0b2239;text-align:left;cursor:pointer;box-shadow:0 2px 0 #0b2239">
           <div style="display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px">
             <span>JPEG</span>
-            <span data-sz="jpg" style="font-size:11.5px;font-weight:700;color:#4a6075">Menghitung...</span>
+            <span data-sz="jpg" style="font-size:11.5px;font-weight:700;color:#4a6075">${t.calc}</span>
           </div>
-          <div style="font-size:11.5px;color:#4a6075;margin-top:1px">HD 92% • Kompatibel semua aplikasi</div>
+          <div style="font-size:11.5px;color:#4a6075;margin-top:1px">${t.jpgDesc}</div>
         </button>
-        <button data-fmt="cancel" style="padding:8px;border-radius:10px;border:none;background:transparent;color:#4a6075;font-weight:600;font-size:13px;cursor:pointer;margin-top:2px">Batal</button>
+        <button data-fmt="cancel" style="padding:8px;border-radius:10px;border:none;background:transparent;color:#4a6075;font-weight:600;font-size:13px;cursor:pointer;margin-top:2px">${t.cancel}</button>
       </div>
     </div>`;
 
@@ -3182,37 +3208,46 @@ function showDlMenu(){
     jpg: { type: "image/jpeg", ext: "jpg", q: 0.92 }
   };
 
+  const renderFmt = fmt => new Promise((res, rej) => {
+    try {
+      const off = document.createElement("canvas");
+      off.width = ew; off.height = eh;
+      renderScene(off, ew, eh, state, null, false);
+      off.toBlob(b => b ? res(b) : rej(), map[fmt].type, map[fmt].q);
+    } catch (err) { rej(err); }
+  });
+
   ov.onclick = e => { if (e.target === ov) close(); };
-  ov.querySelectorAll("button").forEach(b => b.onclick = () => {
+  ov.querySelectorAll("button").forEach(b => b.onclick = async () => {
     const fmt = b.dataset.fmt;
     if (fmt === "cancel") return close();
     const cfg = map[fmt];
     const done = blob => {
       close();
-      downloadBlob(blob, `wakaka-voxel-${state.glyphStyle}-${ew}x${eh}.${cfg.ext}`);
-      toast(`Saved ${cfg.ext.toUpperCase()} (${fmtSize(blob.size)})`);
+      downloadBlob(blob, `wakaka-voxel.${cfg.ext}`);
+      if (typeof toast === "function") toast(t.saved(cfg.ext.toUpperCase(), fmtSize(blob.size)));
     };
     if (cache[fmt]) return done(cache[fmt]);
-    const off = document.createElement("canvas");
-    renderScene(off, ew, eh, state, null, false);
-    off.toBlob(blob => { if (blob) done(blob); }, cfg.type, cfg.q);
+    try { done(await renderFmt(fmt)); } catch (_) {}
   });
 
   document.body.appendChild(ov);
 
-  setTimeout(() => {
-    if (closed) return;
-    const off = document.createElement("canvas");
-    renderScene(off, ew, eh, state, null, false);
+  setTimeout(async () => {
     const list = hasWebp ? ["webp", "jpg", "png"] : ["jpg", "png"];
-    list.forEach(fmt => {
-      off.toBlob(blob => {
-        if (!blob || closed) return;
+    for (const fmt of list) {
+      if (closed) break;
+      try {
+        const blob = await renderFmt(fmt);
+        if (closed) break;
         cache[fmt] = blob;
         const lbl = ov.querySelector(`[data-sz="${fmt}"]`);
         if (lbl) lbl.textContent = fmtSize(blob.size);
-      }, map[fmt].type, map[fmt].q);
-    });
+      } catch (_) {
+        const lbl = ov.querySelector(`[data-sz="${fmt}"]`);
+        if (lbl) lbl.textContent = "-";
+      }
+    }
   }, 40);
 }
 
